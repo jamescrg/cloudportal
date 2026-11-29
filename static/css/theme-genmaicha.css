@@ -296,6 +296,13 @@ h2 {
   font-weight: 600;
 }
 
+/* The words, and the icons with them, sit a pixel lower than the bar
+   sets them (base-nav.css), toward the open foot of the tab */
+.navbar a,
+.account-button {
+  top: calc(0.1rem + 1px);
+}
+
 /* ==========================================================================
  Cards: the lighter ground inside the line
 ========================================================================== */
