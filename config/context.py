@@ -36,6 +36,10 @@ DEFAULT_THEME = "auto-atmosphere"
 # dark as the device is set (static/css/theme-genmaicha.css)
 THEMES = {"matcha", "matcha-paper", "hojicha", "auto", "genmaicha", *THEME_VARIANTS}
 
+# Genmaicha alone can be held to its light or its dark side on a device;
+# with neither chosen it adapts, light or dark as the device is set
+THEME_SCHEMES = {"light", "dark"}
+
 # Renamed themes, so a session still holding the old name keeps its theme
 
 RENAMED_THEMES = {
@@ -50,8 +54,15 @@ def theme(request):
     device, light or dark as it is set, with the atmosphere on."""
     name = request.session.get("theme", "") if hasattr(request, "session") else ""
     name = RENAMED_THEMES.get(name, name) or DEFAULT_THEME
+    scheme = (
+        request.session.get("theme_scheme", "") if hasattr(request, "session") else ""
+    )
     return {
         "theme": name,
         "theme_base": THEME_VARIANTS.get(name, name),
         "theme_variant": name in THEME_VARIANTS,
+        # Genmaicha held to light or dark; empty, it adapts to the device
+        "theme_scheme": (
+            scheme if name == "genmaicha" and scheme in THEME_SCHEMES else ""
+        ),
     }

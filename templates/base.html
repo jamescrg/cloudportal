@@ -1,7 +1,9 @@
 {% load static %}
 {% load cache_buster %}
 <!DOCTYPE html>
-<html lang="en">
+{# Genmaicha held to light or dark on this device (theme-genmaicha.css) #}
+<html lang="en"
+      {% if theme_scheme %}data-scheme="{{ theme_scheme }}"{% endif %}>
     <head>
         <meta charset="UTF-8">
         <meta name="description" content="Personal home management app">

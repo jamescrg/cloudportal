@@ -64,6 +64,54 @@
                     </form>
                 </td>
             </tr>
+            {# Genmaicha adapts to the device, or is held to light or dark #}
+            {% if theme_base == "genmaicha" %}
+                <tr>
+                    <td class="setting-label">Light or dark</td>
+                    <td class="setting-control">
+                        <form action="{% url 'settings-theme-scheme' %}" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="scheme" value="{{ theme_scheme }}">
+                            <div class="dropdown theme-select" x-data="dropdown()">
+                                <button class="btn btn-secondary"
+                                        type="button"
+                                        x-ref="button"
+                                        @click="toggle()"
+                                        :aria-expanded="open"
+                                        aria-label="Light or dark">
+                                    <span>
+                                        {% if theme_scheme == "light" %}
+                                            Light
+                                        {% elif theme_scheme == "dark" %}
+                                            Dark
+                                        {% else %}
+                                            Adapt
+                                        {% endif %}
+                                    </span>
+                                    <i class="icon-chevron-down"></i>
+                                </button>
+                                <ul class="dropdown-menu" x-ref="menu" x-show="open">
+                                    <li {% if not theme_scheme %}class="active"{% endif %}>
+                                        <a class="dropdown-item"
+                                           href="#"
+                                           @click.prevent="$el.closest('form').querySelector('[name=scheme]').value=''; $el.closest('form').submit();">Adapt</a>
+                                    </li>
+                                    <li {% if theme_scheme == "light" %}class="active"{% endif %}>
+                                        <a class="dropdown-item"
+                                           href="#"
+                                           @click.prevent="$el.closest('form').querySelector('[name=scheme]').value='light'; $el.closest('form').submit();">Light</a>
+                                    </li>
+                                    <li {% if theme_scheme == "dark" %}class="active"{% endif %}>
+                                        <a class="dropdown-item"
+                                           href="#"
+                                           @click.prevent="$el.closest('form').querySelector('[name=scheme]').value='dark'; $el.closest('form').submit();">Dark</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+            {% endif %}
             {# Genmaicha is flat paper and has no atmosphere to turn on #}
             {% if theme_base != "genmaicha" %}
                 <tr>

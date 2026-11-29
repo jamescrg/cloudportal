@@ -480,6 +480,7 @@ urlpatterns = [
         settings.theme_atmosphere,
         name="settings-theme-atmosphere",
     ),
+    path("settings/theme/scheme", settings.theme_scheme, name="settings-theme-scheme"),
     path(
         "settings/search-engine", settings.search_engine, name="settings-search-engine"
     ),

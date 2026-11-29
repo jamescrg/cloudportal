@@ -23,6 +23,7 @@ from apps.settings.forms import ChangePasswordForm, ProfileForm
 from config.context import (
     DEFAULT_THEME,
     RENAMED_THEMES,
+    THEME_SCHEMES,
     THEME_VARIANTS,
     THEMES,
     VARIANT_OF,
@@ -747,6 +748,19 @@ def theme_atmosphere(request):
     base = THEME_VARIANTS.get(current, current)
     on = request.POST.get("atmosphere") == "on"
     request.session["theme"] = VARIANT_OF[base] if on and base in VARIANT_OF else base
+    return redirect("/settings/")
+
+
+@login_required
+@require_POST
+def theme_scheme(request):
+    """Holds Genmaicha to its light or its dark side on this device, or
+    lets it adapt to the device again."""
+    scheme = request.POST.get("scheme", "")
+    if scheme in THEME_SCHEMES:
+        request.session["theme_scheme"] = scheme
+    else:
+        request.session.pop("theme_scheme", None)
     return redirect("/settings/")
 
 

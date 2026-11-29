@@ -162,3 +162,31 @@ def test_genmaicha_stands_alone(client):
     assert "atmosphere.css" not in html
     assert 'class="atmos"' not in html
     assert 'aria-label="Atmosphere"' not in html
+
+
+def test_genmaicha_can_be_held_to_light_or_dark(client):
+    """Genmaicha adapts to the device until it is held to a side; the
+    page then says which, and letting it adapt takes that back"""
+    html = page_for(client, "genmaicha")
+    assert "data-scheme" not in html
+    assert 'aria-label="Light or dark"' in html
+
+    client.post(reverse("settings-theme-scheme"), {"scheme": "dark"})
+    html = client.get(reverse("settings")).content.decode()
+    assert 'data-scheme="dark"' in html
+
+    client.post(reverse("settings-theme-scheme"), {"scheme": "light"})
+    assert 'data-scheme="light"' in client.get(reverse("settings")).content.decode()
+
+    client.post(reverse("settings-theme-scheme"), {"scheme": "sepia"})
+    assert "data-scheme" not in client.get(reverse("settings")).content.decode()
+
+
+def test_only_genmaicha_is_held_to_a_side(client):
+    """A side chosen under Genmaicha is not carried to another theme,
+    which neither marks the page nor offers the choice"""
+    page_for(client, "genmaicha")
+    client.post(reverse("settings-theme-scheme"), {"scheme": "dark"})
+    html = page_for(client, "matcha")
+    assert "data-scheme" not in html
+    assert 'aria-label="Light or dark"' not in html

@@ -170,8 +170,11 @@
   --nav-rule: var(--gm-line);
 }
 
+/* The dark side: as the device is set, unless the device is held to the
+   light (data-scheme, from Settings); and whatever the device is set to
+   where it is held to the dark. The two blocks are the same. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-scheme="light"]) {
     color-scheme: dark;
 
     --gm-bg: var(--gb-dark);
@@ -192,6 +195,28 @@
     --shadow-color: rgb(0 0 0 / 30%);
     --shadow-color-heavy: rgb(0 0 0 / 40%);
   }
+}
+
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+
+  --gm-bg: var(--gb-dark);
+  --gm-card: var(--gb-dark1);
+  --gm-ink: color-mix(in srgb, var(--gb-light1) 88%, var(--gb-dark));
+  --gm-muted: var(--gb-light4);
+  --gm-line: var(--gb-dark2);
+  --gm-accent: var(--gb-bright-aqua);
+  --gm-accent-ink: var(--gb-dark);
+  --gm-star: #fabd2f;
+  --gm-error: #fb4934;
+  --gm-orange: var(--gb-bright-orange);
+  --gm-blue: var(--gb-bright-blue);
+  --gm-purple: var(--gb-bright-purple);
+
+  --gm-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23282828' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+
+  --shadow-color: rgb(0 0 0 / 30%);
+  --shadow-color-heavy: rgb(0 0 0 / 40%);
 }
 
 /* ==========================================================================
