@@ -16,8 +16,8 @@
   color-scheme: light;
 
   /* Booklist's nine colours */
-  --gm-bg: #edebe5;
-  --gm-card: #f6f4ee;
+  --gm-bg: #e9e7e1;
+  --gm-card: #f2f0ea;
   --gm-ink: color-mix(in srgb, var(--gb-dark1) 88%, #f2f0ea);
   --gm-muted: oklch(0.5 0.023 62.529);
   --gm-line: var(--gb-light3);
