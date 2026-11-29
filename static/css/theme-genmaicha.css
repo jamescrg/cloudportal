@@ -16,11 +16,24 @@
   color-scheme: light;
 
   /* Booklist's nine colours */
-  --gm-bg: #e9e7e1;
-  --gm-card: #f2f0ea;
+  --gm-bg-base: #edebe5;
+  --gm-card-base: var(--gm-card-day, #f6f4ee);
+  /* The page and the card as they are shown: the two above with a little
+     of the ink let into them, none at the high contrast, some at the
+     medium, which is the common one, and twice that at the low
+     (data-contrast, from Settings), so the backgrounds draw toward the
+     words on either side, darker by day and lighter by night, and stay
+     as far from one another as they were. A step is some ten points of
+     the 255, as between Gruvbox's hard, medium and soft. */
+  --gm-dim: 6.5%;
+  --gm-bg: color-mix(in srgb, var(--gm-ink) var(--gm-dim), var(--gm-bg-base));
+  --gm-card: color-mix(in srgb, var(--gm-ink) var(--gm-dim), var(--gm-card-base));
+  /* and the line with them, so a rule stands as clear of the card it is
+     drawn on at one contrast as at another */
+  --gm-line: color-mix(in srgb, var(--gm-ink) var(--gm-dim), var(--gm-line-base));
   --gm-ink: color-mix(in srgb, var(--gb-dark1) 88%, #f2f0ea);
   --gm-muted: oklch(0.5 0.023 62.529);
-  --gm-line: var(--gb-light3);
+  --gm-line-base: var(--gb-light3);
   --gm-accent: var(--gb-faded-aqua);
   --gm-accent-ink: #f2f0ea;
   --gm-star: #b57614;
@@ -177,11 +190,11 @@
   :root:not([data-scheme="light"]) {
     color-scheme: dark;
 
-    --gm-bg: var(--gb-dark);
-    --gm-card: var(--gb-dark1);
+    --gm-bg-base: var(--gb-dark);
+    --gm-card-base: var(--gb-dark1);
     --gm-ink: color-mix(in srgb, var(--gb-light1) 88%, var(--gb-dark));
     --gm-muted: var(--gb-light4);
-    --gm-line: var(--gb-dark2);
+    --gm-line-base: var(--gb-dark2);
     --gm-accent: var(--gb-bright-aqua);
     --gm-accent-ink: var(--gb-dark);
     --gm-star: #fabd2f;
@@ -200,11 +213,11 @@
 :root[data-scheme="dark"] {
   color-scheme: dark;
 
-  --gm-bg: var(--gb-dark);
-  --gm-card: var(--gb-dark1);
+  --gm-bg-base: var(--gb-dark);
+  --gm-card-base: var(--gb-dark1);
   --gm-ink: color-mix(in srgb, var(--gb-light1) 88%, var(--gb-dark));
   --gm-muted: var(--gb-light4);
-  --gm-line: var(--gb-dark2);
+  --gm-line-base: var(--gb-dark2);
   --gm-accent: var(--gb-bright-aqua);
   --gm-accent-ink: var(--gb-dark);
   --gm-star: #fabd2f;
@@ -217,6 +230,23 @@
 
   --shadow-color: rgb(0 0 0 / 30%);
   --shadow-color-heavy: rgb(0 0 0 / 40%);
+}
+
+/* The contrast, turned up or down a step from the medium for a screen
+   that shows the page too dim or too bright against the words */
+:root[data-contrast="high"] {
+  --gm-dim: 0%;
+}
+
+/* The original: Booklist's own page and card, the card nearer the page
+   by day than the high contrast has it; by night the two are the same */
+:root[data-contrast="original"] {
+  --gm-dim: 0%;
+  --gm-card-day: #f2f0ea;
+}
+
+:root[data-contrast="low"] {
+  --gm-dim: 13%;
 }
 
 /* ==========================================================================

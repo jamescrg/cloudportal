@@ -64,7 +64,7 @@
                     </form>
                 </td>
             </tr>
-            {# Genmaicha adapts to the device, or is held to light or dark #}
+            {# Genmaicha adapts to the device, or is held to light or dark; and its contrast can be turned up or down, for a screen that shows the page too dim or too bright #}
             {% if theme_base == "genmaicha" %}
                 <tr>
                     <td class="setting-label">Light or dark</td>
@@ -105,6 +105,58 @@
                                         <a class="dropdown-item"
                                            href="#"
                                            @click.prevent="$el.closest('form').querySelector('[name=scheme]').value='dark'; $el.closest('form').submit();">Dark</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="setting-label">Contrast</td>
+                    <td class="setting-control">
+                        <form action="{% url 'settings-theme-contrast' %}" method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="contrast" value="{{ theme_contrast }}">
+                            <div class="dropdown theme-select" x-data="dropdown()">
+                                <button class="btn btn-secondary"
+                                        type="button"
+                                        x-ref="button"
+                                        @click="toggle()"
+                                        :aria-expanded="open"
+                                        aria-label="Contrast">
+                                    <span>
+                                        {% if theme_contrast == "original" %}
+                                            Original
+                                        {% elif theme_contrast == "high" %}
+                                            High
+                                        {% elif theme_contrast == "low" %}
+                                            Low
+                                        {% else %}
+                                            Medium
+                                        {% endif %}
+                                    </span>
+                                    <i class="icon-chevron-down"></i>
+                                </button>
+                                <ul class="dropdown-menu" x-ref="menu" x-show="open">
+                                    <li {% if theme_contrast == "original" %}class="active"{% endif %}>
+                                        <a class="dropdown-item"
+                                           href="#"
+                                           @click.prevent="$el.closest('form').querySelector('[name=contrast]').value='original'; $el.closest('form').submit();">Original</a>
+                                    </li>
+                                    <li {% if theme_contrast == "high" %}class="active"{% endif %}>
+                                        <a class="dropdown-item"
+                                           href="#"
+                                           @click.prevent="$el.closest('form').querySelector('[name=contrast]').value='high'; $el.closest('form').submit();">High</a>
+                                    </li>
+                                    <li {% if not theme_contrast %}class="active"{% endif %}>
+                                        <a class="dropdown-item"
+                                           href="#"
+                                           @click.prevent="$el.closest('form').querySelector('[name=contrast]').value=''; $el.closest('form').submit();">Medium</a>
+                                    </li>
+                                    <li {% if theme_contrast == "low" %}class="active"{% endif %}>
+                                        <a class="dropdown-item"
+                                           href="#"
+                                           @click.prevent="$el.closest('form').querySelector('[name=contrast]').value='low'; $el.closest('form').submit();">Low</a>
                                     </li>
                                 </ul>
                             </div>

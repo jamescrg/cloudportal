@@ -190,3 +190,35 @@ def test_only_genmaicha_is_held_to_a_side(client):
     html = page_for(client, "matcha")
     assert "data-scheme" not in html
     assert 'aria-label="Light or dark"' not in html
+
+
+def test_genmaichas_contrast_can_be_turned_up_or_down(client):
+    """Genmaicha is at the medium contrast until it is turned up or down;
+    the page then says which, and anything else puts it back"""
+    html = page_for(client, "genmaicha")
+    assert "data-contrast" not in html
+    assert 'aria-label="Contrast"' in html
+
+    client.post(reverse("settings-theme-contrast"), {"contrast": "low"})
+    assert 'data-contrast="low"' in client.get(reverse("settings")).content.decode()
+
+    client.post(reverse("settings-theme-contrast"), {"contrast": "high"})
+    html = client.get(reverse("settings")).content.decode()
+    assert 'data-contrast="high"' in html
+
+    client.post(reverse("settings-theme-contrast"), {"contrast": "original"})
+    html = client.get(reverse("settings")).content.decode()
+    assert 'data-contrast="original"' in html
+
+    client.post(reverse("settings-theme-contrast"), {"contrast": "medium"})
+    assert "data-contrast" not in client.get(reverse("settings")).content.decode()
+
+
+def test_only_genmaicha_has_a_contrast(client):
+    """A contrast chosen under Genmaicha is not carried to another theme,
+    which neither marks the page nor offers the choice"""
+    page_for(client, "genmaicha")
+    client.post(reverse("settings-theme-contrast"), {"contrast": "low"})
+    html = page_for(client, "matcha")
+    assert "data-contrast" not in html
+    assert 'aria-label="Contrast"' not in html

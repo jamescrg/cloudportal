@@ -23,6 +23,7 @@ from apps.settings.forms import ChangePasswordForm, ProfileForm
 from config.context import (
     DEFAULT_THEME,
     RENAMED_THEMES,
+    THEME_CONTRASTS,
     THEME_SCHEMES,
     THEME_VARIANTS,
     THEMES,
@@ -761,6 +762,20 @@ def theme_scheme(request):
         request.session["theme_scheme"] = scheme
     else:
         request.session.pop("theme_scheme", None)
+    return redirect("/settings/")
+
+
+@login_required
+@require_POST
+def theme_contrast(request):
+    """Turns Genmaicha's contrast up or down on this device, for a screen
+    that shows the page too dim or too bright against the words, or back
+    to the medium."""
+    contrast = request.POST.get("contrast", "")
+    if contrast in THEME_CONTRASTS:
+        request.session["theme_contrast"] = contrast
+    else:
+        request.session.pop("theme_contrast", None)
     return redirect("/settings/")
 
 
