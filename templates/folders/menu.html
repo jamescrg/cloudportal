@@ -18,10 +18,13 @@
                    hx-get="{% url 'folder-form-edit' id=folder.id page=page %}"
                    hx-target="#htmx-modal-container">Edit</a>
             </li>
-            <li>
-                <a class="dropdown-item"
-                   href="{% url 'folder-share' id=folder.id page=page %}">Share</a>
-            </li>
+            {# Sharing is not a Test account's (accounts.middleware) #}
+            {% if user.role != 'TEST' %}
+                <li>
+                    <a class="dropdown-item"
+                       href="{% url 'folder-share' id=folder.id page=page %}">Share</a>
+                </li>
+            {% endif %}
             <li>
                 <a class="dropdown-item"
                    href="#"

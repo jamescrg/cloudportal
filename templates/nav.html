@@ -5,19 +5,22 @@
                 {% include "nav-links.html" %}
             </ul>
             <ul class="navbar-right">
-                <li>
-                    <a href="#"
-                       hx-get="{% url 'search' %}"
-                       hx-target="#htmx-modal-container">
-                        <i class="icon-search"></i>
-                    </a>
-                </li>
-                {# Settings, a click away; on a settings page it is the active tab #}
-                <li {% if page == 'settings' %}class="active"{% endif %}>
-                    <a href="{% url 'settings' %}" aria-label="Settings" title="Settings">
-                        <i class="icon-settings"></i>
-                    </a>
-                </li>
+                {# Search and Settings are not a Test account's (accounts.middleware) #}
+                {% if user.role != 'TEST' %}
+                    <li>
+                        <a href="#"
+                           hx-get="{% url 'search' %}"
+                           hx-target="#htmx-modal-container">
+                            <i class="icon-search"></i>
+                        </a>
+                    </li>
+                    {# Settings, a click away; on a settings page it is the active tab #}
+                    <li {% if page == 'settings' %}class="active"{% endif %}>
+                        <a href="{% url 'settings' %}" aria-label="Settings" title="Settings">
+                            <i class="icon-settings"></i>
+                        </a>
+                    </li>
+                {% endif %}
                 {% comment %}
                     The account menu: who is signed in, and Log out. Log out is
                     a form: Django logs out by POST alone.

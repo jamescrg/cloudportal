@@ -67,6 +67,9 @@ class CustomUser(AbstractUser):
     ROLE_OPTIONS = (
         ("ADMIN", "Admin"),
         ("USER", "User"),
+        # For someone outside to try the Firefox extension with: kept to
+        # the Favorites page (accounts.middleware)
+        ("TEST", "Test"),
     )
 
     role = models.CharField(max_length=5, choices=ROLE_OPTIONS, default="USER")

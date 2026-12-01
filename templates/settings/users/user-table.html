@@ -98,6 +98,11 @@
                                    href="#"
                                    hx-post="{% url 'settings-change-role' u.id 'ADMIN' %}">Admin</a>
                             </li>
+                            <li>
+                                <a class="dropdown-item {% if u.role == 'TEST' %}active{% endif %}"
+                                   href="#"
+                                   hx-post="{% url 'settings-change-role' u.id 'TEST' %}">Test</a>
+                            </li>
                         </ul>
                     </div>
                 </td>

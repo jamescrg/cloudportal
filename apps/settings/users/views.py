@@ -59,7 +59,7 @@ def user_sort(request, order):
 @admin_required
 def change_role(request, user_id, role):
     user = get_object_or_404(CustomUser, pk=user_id)
-    if role in ("ADMIN", "USER"):
+    if role in ("ADMIN", "USER", "TEST"):
         user.role = role
         user.save(update_fields=["role"])
     return HttpResponse(status=204, headers={"HX-Trigger": "userListReload"})
