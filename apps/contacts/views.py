@@ -33,7 +33,9 @@ def _get_contacts_context(request):
 
     selected_contact_id = user.contacts_contact
     try:
-        selected_contact = Contact.objects.filter(pk=selected_contact_id).get()
+        selected_contact = Contact.objects.filter(
+            pk=selected_contact_id, user=user
+        ).get()
     except ObjectDoesNotExist:
         selected_contact = None
 
@@ -117,6 +119,7 @@ def add(request):
     # if applicable, process any post data submitted by user
     if request.method == "POST":
         form = ContactForm(request.POST)
+        form.fields["folder"].queryset = folders
         if form.is_valid():
             # initialize contact data
             contact = form.save(commit=False)
@@ -181,7 +184,7 @@ def edit(request, id):
 
     selected_folder = select_folder(request, "contacts")
 
-    contact = get_object_or_404(Contact, pk=id)
+    contact = get_object_or_404(Contact, pk=id, user=user)
 
     if request.method == "POST":
         try:
@@ -258,7 +261,7 @@ def google_toggle(request, id):
 
     """
 
-    contact = get_object_or_404(Contact, pk=id)
+    contact = get_object_or_404(Contact, pk=id, user=request.user)
     if contact.google_id:
         google.delete_contact(contact)
         contact.google_id = ""
@@ -272,7 +275,7 @@ def google_toggle(request, id):
 @login_required
 def google_list(request):
 
-    contacts = Contact.objects.all()
+    contacts = Contact.objects.filter(user=request.user)
     # for contact in contacts:
     #     contact.google_id = ""
     #     contact.save()

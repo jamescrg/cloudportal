@@ -1,8 +1,9 @@
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
+from accounts.decorators import admin_required
 
-@login_required
+
+@admin_required
 def index(request):
     count = 7
     context = {
@@ -11,7 +12,7 @@ def index(request):
     return render(request, "lab/content.html", context)
 
 
-@login_required
+@admin_required
 def email_test(request):
     """Test whether I can send an email"""
     from django.core.mail import send_mail
@@ -35,7 +36,7 @@ def email_test(request):
     return render(request, "lab/content.html", context)
 
 
-@login_required
+@admin_required
 def sms_test(request):
     """Test SMS functionality by sending a test message."""
     from django.conf import settings

@@ -11,7 +11,11 @@ from django.views.decorators.http import require_POST
 from apps.favorites import site_icons
 from apps.favorites.forms import NAME_LENGTH, FavoriteExtensionForm, FavoriteForm
 from apps.favorites.models import Favorite, SiteIcon
-from apps.folders.folders import get_folders_for_page, select_folder
+from apps.folders.folders import (
+    folder_is_accessible,
+    get_folders_for_page,
+    select_folder,
+)
 from apps.folders.models import Folder
 from apps.management.pagination import CustomPaginator
 
@@ -112,6 +116,7 @@ def add(request):
 
     if request.method == "POST":
         form = FavoriteForm(request.POST)
+        form.fields["folder"].queryset = folders
 
         if form.is_valid():
             favorite = form.save(commit=False)
@@ -154,15 +159,11 @@ def edit(request, id):
 
     selected_folder = select_folder(request, "favorites")
 
-    favorite = get_object_or_404(Favorite, pk=id)
+    favorite = get_object_or_404(Favorite, pk=id, user=user)
 
     if request.method == "POST":
-        try:
-            favorite = get_object_or_404(Favorite, pk=id)
-        except ObjectDoesNotExist:
-            raise Http404("Record note found.")
-
         form = FavoriteForm(request.POST, instance=favorite)
+        form.fields["folder"].queryset = folders
 
         if form.is_valid():
             favorite = form.save(commit=False)
@@ -218,7 +219,7 @@ def home(request, id):
         id (int): a Favorite instance id
 
     """
-    favorite = get_object_or_404(Favorite, pk=id)
+    favorite = get_object_or_404(Favorite, pk=id, user=request.user)
     if favorite.home_rank:
         favorite.home_rank = 0
     else:
@@ -284,7 +285,7 @@ def favorites_form(request, id=None):
     user = request.user
 
     if id:
-        favorite = get_object_or_404(Favorite, pk=id)
+        favorite = get_object_or_404(Favorite, pk=id, user=user)
         edit = True
     else:
         favorite = None
@@ -363,7 +364,11 @@ def bulk_move_folder(request):
     """Bulk move favorites to a folder."""
     data = json.loads(request.body)
     ids = data.get("favorite_ids", [])
-    folder_id = data.get("folder_id")
+    folder_id = data.get("folder_id") or None
+    if folder_id is not None and not folder_is_accessible(
+        request.user, folder_id, "favorites"
+    ):
+        raise Http404("No such folder.")
     Favorite.objects.filter(user=request.user, id__in=ids).update(folder_id=folder_id)
     return HttpResponse(status=204, headers={"HX-Trigger": "favoritesChanged"})
 
@@ -371,7 +376,7 @@ def bulk_move_folder(request):
 @login_required
 def home_htmx(request, id):
     """Toggle favorite home status via htmx and return updated list."""
-    favorite = get_object_or_404(Favorite, pk=id)
+    favorite = get_object_or_404(Favorite, pk=id, user=request.user)
     if favorite.home_rank:
         favorite.home_rank = 0
     else:

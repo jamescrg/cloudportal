@@ -139,7 +139,8 @@ def home(request, id, page):
 
     """
 
-    toggle_home(get_object_or_404(Folder, pk=id))
+    # The owner's alone: a shared folder stays where its owner put it
+    toggle_home(get_object_or_404(Folder, pk=id, user=request.user))
     return _redirect_page(page)
 
 
@@ -330,7 +331,8 @@ def select_htmx(request, id, page):
 @login_required
 def home_htmx(request, id, page):
     """Toggle folder home status via htmx and return updated tree."""
-    toggle_home(get_object_or_404(Folder, pk=id))
+    # The owner's alone: a shared folder stays where its owner put it
+    toggle_home(get_object_or_404(Folder, pk=id, user=request.user))
 
     context = _get_folder_context(request, page)
     return render(request, "folders/tree.html", context)

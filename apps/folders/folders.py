@@ -20,6 +20,15 @@ def get_accessible_folder_ids(user, page):
     return set(direct_access.values_list("id", flat=True))
 
 
+def folder_is_accessible(user, folder_id, page):
+    """Whether the id is a folder of this page that the user owns or
+    shares; an id that is not a number is not."""
+    try:
+        return int(folder_id) in get_accessible_folder_ids(user, page)
+    except (TypeError, ValueError):
+        return False
+
+
 def get_folders_for_page(request, page):
     """Get all accessible folders for a specific page.
 

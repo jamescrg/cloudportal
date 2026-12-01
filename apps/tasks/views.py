@@ -62,6 +62,15 @@ def _task_for(request, id):
 # with nothing to set up.
 
 
+def _folder_for(request, folder_id):
+    """The task folder a new task is put in: one the user owns or
+    shares, and no one else's. Raises Folder.DoesNotExist otherwise (or
+    ValueError for an id that is not a number)."""
+    return Folder.objects.get(
+        pk=folder_id, id__in=get_accessible_folder_ids(request.user, "tasks")
+    )
+
+
 def _view_key(request):
     """The key the list in view keeps its view under: "all", "inbox" or
     the folder's id."""
@@ -272,12 +281,10 @@ def add(request):
         task.title = task.title[0].upper() + task.title[1:]
 
         try:
-            folder = Folder.objects.filter(pk=request.POST.get("folder_id")).get()
-            task.folder = folder
-            task.save()
-
-        except ValueError:
-            task.save()
+            task.folder = _folder_for(request, request.POST.get("folder_id"))
+        except (ValueError, Folder.DoesNotExist):
+            pass
+        task.save()
 
         return redirect("tasks")
 
@@ -370,7 +377,8 @@ def clear(request):
 
 @login_required
 def add_editor(request, folder_id, user_id):
-    folder = get_object_or_404(Folder, pk=folder_id)
+    # Sharing a folder is its owner's to do
+    folder = get_object_or_404(Folder, pk=folder_id, user=request.user)
     user = get_object_or_404(CustomUser, pk=user_id)
     folder.editors.add(user)
     folder.save()
@@ -379,7 +387,7 @@ def add_editor(request, folder_id, user_id):
 
 @login_required
 def remove_editor(request, folder_id, user_id):
-    folder = get_object_or_404(Folder, pk=folder_id)
+    folder = get_object_or_404(Folder, pk=folder_id, user=request.user)
     user = get_object_or_404(CustomUser, pk=user_id)
     folder.editors.remove(user)
     folder.save()
@@ -554,8 +562,7 @@ def add_htmx(request):
             task.title = task.title[0].upper() + task.title[1:]
 
             try:
-                folder = Folder.objects.filter(pk=request.POST.get("folder_id")).get()
-                task.folder = folder
+                task.folder = _folder_for(request, request.POST.get("folder_id"))
             except (ValueError, Folder.DoesNotExist):
                 pass
 

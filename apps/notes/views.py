@@ -1,12 +1,16 @@
 import json
 
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from apps.folders.folders import get_folders_for_page, select_folder
+from apps.folders.folders import (
+    folder_is_accessible,
+    get_folders_for_page,
+    select_folder,
+)
 from apps.management.pagination import CustomPaginator
 
 from .forms import NoteForm
@@ -284,6 +288,10 @@ def notes_bulk_move_folder(request):
     """Bulk move notes to a folder."""
     data = json.loads(request.body)
     note_ids = data.get("note_ids", [])
-    folder_id = data.get("folder_id")
+    folder_id = data.get("folder_id") or None
+    if folder_id is not None and not folder_is_accessible(
+        request.user, folder_id, "notes"
+    ):
+        raise Http404("No such folder.")
     Note.objects.filter(user=request.user, id__in=note_ids).update(folder_id=folder_id)
     return HttpResponse(status=204, headers={"HX-Trigger": "notesChanged"})

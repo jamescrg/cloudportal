@@ -1,28 +1,28 @@
-from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 
+from accounts.decorators import admin_required
 from accounts.models import CustomUser
 from apps.settings.users.filters import UserFilter
 from apps.settings.users.forms import CreateUserForm, UserForm
 from apps.settings.users.users import DEFAULT_USER_FILTER, get_user_list
 
 
-@login_required
+@admin_required
 def users_index(request):
     context = {"page": "settings"}
     context.update(get_user_list(request))
     return render(request, "settings/users/index.html", context)
 
 
-@login_required
+@admin_required
 def user_list(request):
     context = {"page": "settings"}
     context.update(get_user_list(request))
     return render(request, "settings/users/user-table.html", context)
 
 
-@login_required
+@admin_required
 def user_filter(request):
     if request.method == "POST":
         filter_data = {
@@ -36,7 +36,7 @@ def user_filter(request):
     return render(request, "settings/users/filter.html", {"filter": user_filter})
 
 
-@login_required
+@admin_required
 def user_sort(request, order):
     filter_data = request.session.get("users_filter", DEFAULT_USER_FILTER)
     current_sort = filter_data.get("sort", "username")
@@ -56,7 +56,7 @@ def user_sort(request, order):
     return HttpResponse(status=204, headers={"HX-Trigger": "userListReload"})
 
 
-@login_required
+@admin_required
 def change_role(request, user_id, role):
     user = get_object_or_404(CustomUser, pk=user_id)
     if role in ("ADMIN", "USER"):
@@ -65,7 +65,7 @@ def change_role(request, user_id, role):
     return HttpResponse(status=204, headers={"HX-Trigger": "userListReload"})
 
 
-@login_required
+@admin_required
 def switch_status(request, user_id):
     user = get_object_or_404(CustomUser, pk=user_id)
     user.is_active = not user.is_active
@@ -73,7 +73,7 @@ def switch_status(request, user_id):
     return HttpResponse(status=204, headers={"HX-Trigger": "userListReload"})
 
 
-@login_required
+@admin_required
 def add_user(request):
     if request.method == "POST":
         form = CreateUserForm(request.POST)
@@ -86,7 +86,7 @@ def add_user(request):
     return render(request, "settings/users/new-user.html", {"form": form})
 
 
-@login_required
+@admin_required
 def edit_user(request, user_id):
     user = get_object_or_404(CustomUser, pk=user_id)
 
