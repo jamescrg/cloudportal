@@ -43,14 +43,15 @@ def test_address(contact_data):
 
 def test_phones_and_email(contact_data):
     data = contact_data
+    # A number is checked for its shape, ten digits, not its length
     data["phone1"] = "0" * 21
     data["phone2"] = "0" * 21
     data["phone3"] = "0" * 21
     form = ContactForm(contact_data)
     assert not form.is_valid()
-    assert "must be fewer" in form.errors["phone1"][0]
-    assert "must be fewer" in form.errors["phone2"][0]
-    assert "must be fewer" in form.errors["phone3"][0]
+    assert "valid 10-digit" in form.errors["phone1"][0]
+    assert "valid 10-digit" in form.errors["phone2"][0]
+    assert "valid 10-digit" in form.errors["phone3"][0]
 
     data = contact_data
     data["email"] = "s" * 10

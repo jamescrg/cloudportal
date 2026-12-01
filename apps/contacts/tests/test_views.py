@@ -1,11 +1,10 @@
 import pytest
-from django.core.exceptions import ObjectDoesNotExist
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from pytest_django.asserts import assertTemplateUsed
 
-from apps.contacts.models import Contact
 from accounts.models import CustomUser
+from apps.contacts.models import Contact
 
 pytestmark = pytest.mark.django_db
 
@@ -35,28 +34,21 @@ def test_select(client, user, folder1, contact):
     assert user.contacts_contact == contact.id
 
 
-def test_add_get(client, folder1):
-    # test without a selected folder
-    response = client.get("/contacts/add")
+def test_form_get(client, contact):
+    """The form opens in a dialog, empty to add a contact and filled to
+    edit one"""
+    response = client.get("/contacts/form-htmx")
     assert response.status_code == 200
-    assertTemplateUsed(response, "contacts/form.html")
+    assertTemplateUsed(response, "contacts/modal-form.html")
 
-    # set a selected folder
-    response = client.get(f"/folders/{folder1.id}/contacts")
-    response = client.get("/contacts/add")
-    assert folder1 in response.context["folders"]
+    response = client.get(f"/contacts/{contact.id}/form-htmx")
     assert response.status_code == 200
+    assertTemplateUsed(response, "contacts/modal-form.html")
+    assert response.context["form"].instance == contact
 
 
-def test_add_post(client, contact):
-    # set a selected contact
-    contact.selected = 1
-    contact.save()
-
-    # set data to use
+def test_form_add(client, user):
     data = {
-        "folder_id": 88,
-        "selected": 0,
         "name": "Stacey McReynolds",
         "company": "",
         "address": "170 Ivy Glen Circle\r\nAvondale Estates, GA 30002",
@@ -70,38 +62,41 @@ def test_add_post(client, contact):
         "website": "",
         "map": "",
         "notes": "",
-        "google_id": "people/c4669684526832277027",
     }
 
-    response = client.post("/contacts/add", data)
-    assert response.status_code == 302
+    response = client.post("/contacts/form-htmx", data)
+    assert response.status_code == 204
 
-    found = Contact.objects.filter(name="Stacey McReynolds").get()
-    assert found
-    assert found.selected == 1
-
-
-def test_edit_get(client, contact):
-    response = client.get(f"/contacts/{contact.id}/edit")
-    assert response.status_code == 200
-    assertTemplateUsed(response, "contacts/form.html")
+    # the new contact is the user's, and the one now shown
+    found = Contact.objects.get(name="Stacey McReynolds")
+    user.refresh_from_db()
+    assert found.user == user
+    assert user.contacts_contact == found.id
 
 
-def test_edit_post(client, folder1, contact):
-    # test normal
+def test_form_edit(client, user, folder1, contact):
     data = {
         "folder": folder1.id,
         "name": "Descartes",
         "phone1": "440.500.6000",
     }
-    response = client.post(f"/contacts/{contact.id}/edit", data)
-    assert response.status_code == 302
-    found = Contact.objects.filter(name="Descartes").exists()
-    assert found
+    response = client.post(f"/contacts/{contact.id}/form-htmx", data)
+    assert response.status_code == 204
+    contact.refresh_from_db()
+    assert contact.name == "Descartes" and contact.folder == folder1
 
-    # test where contact not found
-    # response = client.post(f'/contacts/1000/edit', data)
-    # assert pytest.raises(ObjectDoesNotExist)
+    # the saved contact's folder is the one now open
+    user.refresh_from_db()
+    assert user.contacts_folder == folder1.id
+
+
+def test_form_refuses_a_bad_number(client, contact):
+    data = {"name": "Descartes", "phone1": "12"}
+    response = client.post(f"/contacts/{contact.id}/form-htmx", data)
+    assert response.status_code == 200
+    assert "valid 10-digit" in response.content.decode()
+    contact.refresh_from_db()
+    assert contact.name != "Descartes"
 
 
 def test_delete(client, contact):

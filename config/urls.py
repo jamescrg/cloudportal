@@ -238,8 +238,6 @@ urlpatterns = [
     # contacts
     path("contacts/", contacts.index, name="contacts"),
     path("contacts/<int:id>", contacts.select, name="contacts-select"),
-    path("contacts/add", contacts.add, name="contacts-add"),
-    path("contacts/<int:id>/edit", contacts.edit, name="contacts-edit"),
     path("contacts/<int:id>/delete", contacts.delete, name="contacts-delete"),
     path(
         "contacts/<int:id>/google-toggle",

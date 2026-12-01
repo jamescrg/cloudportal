@@ -230,7 +230,8 @@ def contact(owner):
 
 
 def test_anothers_contact_is_not_shown(client, stranger, contact):
-    assert client.get(reverse("contacts-edit", args=[contact.id])).status_code == 404
+    url = reverse("contacts-form-htmx-edit", args=[contact.id])
+    assert client.get(url).status_code == 404
     html = client.get(reverse("contacts-google-list")).content.decode()
     assert "Dr. Private" not in html
 
