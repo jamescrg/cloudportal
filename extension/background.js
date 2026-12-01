@@ -38,7 +38,11 @@ api.browserAction.onClicked.addListener(function(tab) {
           type: 'popup',
           width: popupWidth,
           height: popupHeight,
-          focused: true
+          focused: true,
+          // Firefox only: lets the page close this window with window.close(),
+          // whatever server it is on, so Close does not hang on the content
+          // script's list of domains
+          allowScriptsToClose: true
         }).then(function(win) {
           popupWindowId = win.id;
           return api.windows.update(win.id, { left: left, top: top });
@@ -95,7 +99,11 @@ api.contextMenus.onClicked.addListener(function(info, tab) {
             type: 'popup',
             width: popupWidth,
             height: popupHeight,
-            focused: true
+            focused: true,
+            // Firefox only: lets the page close this window with window.close(),
+            // whatever server it is on, so Close does not hang on the content
+            // script's list of domains
+            allowScriptsToClose: true
           }).then(function(win) {
             popupWindowId = win.id;
             return api.windows.update(win.id, { left: left, top: top });
