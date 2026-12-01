@@ -245,3 +245,32 @@ def test_anothers_contact_is_not_sent_to_or_taken_from_google(
 ):
     url = reverse("contacts-google-toggle", args=[contact.id])
     assert client.get(url).status_code == 404
+
+
+# --- signing up --------------------------------------------------------------
+
+SIGNUP = {
+    "username": "newcomer",
+    "email": "newcomer@example.com",
+    "password1": "a-long-enough-pass-9",
+    "password2": "a-long-enough-pass-9",
+}
+
+
+def test_nobody_signs_themselves_up(client):
+    response = client.get(reverse("signup"))
+    assert response.status_code == 302 and "login" in response.url
+    client.post(reverse("signup"), SIGNUP)
+    assert not CustomUser.objects.filter(username="newcomer").exists()
+
+
+def test_an_ordinary_user_cannot_sign_another_up(client, stranger):
+    assert client.get(reverse("signup")).status_code == 403
+    assert client.post(reverse("signup"), SIGNUP).status_code == 403
+    assert not CustomUser.objects.filter(username="newcomer").exists()
+
+
+def test_an_admin_can_sign_a_user_up(client, admin):
+    assert client.get(reverse("signup")).status_code == 200
+    client.post(reverse("signup"), SIGNUP)
+    assert CustomUser.objects.filter(username="newcomer", role="USER").exists()
