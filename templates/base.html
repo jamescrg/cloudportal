@@ -174,9 +174,40 @@
                         x-show="hasPanel"
                         @click="toggle()"
                         :aria-label="'Folders: ' + folderName">
-                    <i :class="folderIcon"></i>
+                    {# The page's own icon, as the menu has it, so the bar says which page this is; the name beside it is the open folder's #}
+                    {% if page == 'favorites' %}
+                        <i class="icon-star"></i>
+                    {% elif page == 'tasks' %}
+                        <i class="icon-list-checks"></i>
+                    {% elif page == 'contacts' %}
+                        <i class="icon-contact"></i>
+                    {% elif page == 'notes' %}
+                        <i class="icon-sticky-note"></i>
+                    {% else %}
+                        <i :class="folderIcon"></i>
+                    {% endif %}
                     <span class="drawer-fab-label" x-text="folderName"></span>
                 </button>
+            {% endif %}
+            {# A page with no panel names itself where the panel's button would be #}
+            {% if page == 'home' %}
+                <div class="drawer-fab drawer-fab-panel drawer-fab-folder drawer-page-name"
+                     x-show="!hasPanel">
+                    <i class="icon-house"></i>
+                    <span class="drawer-fab-label">Home</span>
+                </div>
+            {% elif page == 'calendar' %}
+                <div class="drawer-fab drawer-fab-panel drawer-fab-folder drawer-page-name"
+                     x-show="!hasPanel">
+                    <i class="icon-calendar"></i>
+                    <span class="drawer-fab-label">Calendar</span>
+                </div>
+            {% elif page == 'weather' %}
+                <div class="drawer-fab drawer-fab-panel drawer-fab-folder drawer-page-name"
+                     x-show="!hasPanel">
+                    <i class="icon-cloud-sun"></i>
+                    <span class="drawer-fab-label">Weather</span>
+                </div>
             {% endif %}
             <div class="drawer-backdrop" @click="close()"></div>
         </div>

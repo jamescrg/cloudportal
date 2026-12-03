@@ -140,8 +140,10 @@
 /* FullCalendar grid */
 /* ------------------------------------------------------------------------- */
 
-/* Override FullCalendar default styling to match the app's tokens */
-.fc {
+/* Override FullCalendar default styling to match the app's tokens; the
+   chosen day's list under the phone's month draws with them too */
+.fc,
+.calendar-day {
   /* Entries on the calendar are neutral: events and tasks alike are a
      gray chip with no border in the page's text colour (a task is told by
      its box and lighter weight). The dots take the accent's
@@ -233,6 +235,7 @@
 /* Toolbar buttons of the calendar's own: Add and the menu, drawn by
    FullCalendar with no text and given their Lucide glyphs here */
 .fc .fc-add-button::before,
+.fc .fc-mode-button::before,
 .fc .fc-menu-button::before,
 .fc .fc-tasks-button::before,
 .fc .fc-kosmos-button::before {
@@ -249,6 +252,16 @@
 
 .fc .fc-menu-button::before {
   content: "\e29a";
+}
+
+/* On a phone one button turns between the agenda and the month, and
+   shows the one it would turn to: the month's grid, or the list */
+.fc .fc-mode-button::before {
+  content: "\e2b9";
+}
+
+.fc .fc-mode-button.fc-mode-month::before {
+  content: "\e106";
 }
 
 /* Tasks and Kosmos toggle their overlays, lit while shown */
@@ -506,7 +519,8 @@
 /* A repeating event: a small repeat mark after its title, on the grid's
    chips and in the agenda alike */
 .fc-event-repeats .fc-event-title::after,
-.fc-event-repeats .fc-list-event-title a::after {
+.fc-event-repeats .fc-list-event-title a::after,
+.fc-event-repeats .calendar-day-title::after {
   content: "\e146";
   font-family: lucide;
   font-size: 0.75em;
@@ -848,24 +862,92 @@
 /* ------------------------------------------------------------------------- */
 
 @media (width <= 768px) {
-  /* Navigation, Add, the month, the menu and Today on one row: the
-     buttons close up a little to fit it */
-  .fc .fc-toolbar {
-    flex-wrap: wrap;
-    gap: 0.25rem;
+  /* The tools are a bar across the foot of the screen, there wherever
+     the agenda is scrolled and as tall as the bar across its top
+     (drawer.css), as the task list's are (app-tasks.css): back, Today,
+     on, the view, the menu and Add, a sixth of the bar each. FullCalendar's chunks
+     and its button group are dissolved so the five stand in one line.
+     The span in view is named in the top bar (events-calendar.js). */
+  .fc .fc-toolbar.fc-header-toolbar {
+    border-top: solid 1px var(--border-medium);
+    bottom: 0;
+    gap: 0;
+    left: 0;
+    margin: 0;
+    padding: 0 0.5rem;
+    position: fixed;
+    right: 0;
+    z-index: 1038;
+  }
+
+  /* The bar's colour is painted behind its buttons, as the task list's
+     is and for its reason */
+  .fc .fc-toolbar.fc-header-toolbar::before {
+    background: var(--background-nav);
+    content: "";
+    inset: 0;
+    position: absolute;
+    z-index: -1;
+  }
+
+  .fc .fc-toolbar-chunk,
+  .fc .fc-toolbar .fc-button-group {
+    display: contents;
   }
 
   .fc .fc-toolbar .fc-button {
-    padding-left: 0.5em;
-    padding-right: 0.5em;
+    background: none !important;
+    border-color: transparent !important;
+    border-radius: var(--radius-md) !important;
+    flex: 1;
+    font-size: 1.25rem;
+    height: calc(var(--phone-bar) - 1px);
+    margin: 0;
+    padding: 0;
   }
 
-  .fc .fc-toolbar.fc-header-toolbar {
-    padding: 0 0.5rem;
+  .fc .fc-toolbar .fc-prev-button {
+    order: 1;
   }
 
-  .fc .fc-toolbar-title {
+  .fc .fc-toolbar .fc-today-button {
     font-size: 1rem;
+    order: 2;
+  }
+
+  .fc .fc-toolbar .fc-next-button {
+    order: 3;
+  }
+
+  .fc .fc-toolbar .fc-mode-button {
+    order: 4;
+  }
+
+  .fc .fc-toolbar .fc-menu-button {
+    order: 5;
+  }
+
+  .fc .fc-toolbar .fc-add-button {
+    order: 6;
+  }
+
+  /* With no tools above it the first day needs no rule over it: the top
+     bar's own is just above */
+  .fc .fc-list-table tbody > .fc-list-day:first-child th {
+    border-top: 0;
+  }
+
+  .card.calendar .fc-list {
+    border-top-width: 0 !important;
+  }
+
+  .fc .fc-list-table tbody > .fc-list-day:first-child .fc-list-day-cushion {
+    padding-top: 0.5rem;
+  }
+
+  /* The agenda clears the bar at its foot */
+  body[data-page="calendar"] .content {
+    padding-bottom: calc(var(--phone-bar) + 1rem);
   }
 
   /* The agenda's rows close up sideways but keep their height: each is
@@ -878,12 +960,189 @@
     padding: 1.25rem 0.5rem 0.5rem;
   }
 
+  /* A row reads from its title: the dot and the title at the left, every
+     title starting in one column, and the time at the far right, where
+     an event that takes the whole day has nothing. The row is laid out
+     as a line rather than as table cells so the time can go last. */
+  .fc .fc-list-event {
+    display: flex;
+  }
+
+  .fc .fc-list-event-graphic {
+    order: 1;
+    padding-right: 0;
+    width: auto;
+  }
+
+  .fc .fc-list-event-title {
+    flex: 1;
+    min-width: 0;
+    order: 2;
+  }
+
+  .fc .fc-list-event-time {
+    order: 3;
+    width: auto;
+  }
+
+  .fc .fc-list-event.fc-event-all-day .fc-list-event-time,
+  .fc .fc-list-event:not(.fc-event-start, .fc-event-end) .fc-list-event-time {
+    display: none;
+  }
+
   /* The grid is replaced by the list (events-calendar.js forces list view),
      so the List/Calendar toggle has nothing to switch to. */
   .view-toggle,
   .calendar-menu .calendar-menu-list {
     display: none;
   }
+}
+
+/* ------------------------------------------------------------------------- */
+/* the phone's month */
+/* ------------------------------------------------------------------------- */
+
+/* A month to be read at a glance and tapped: no rules between the days,
+   each a number with a dot under it when it holds something, the
+   weekdays a letter each. Nothing else is drawn in a day; the chosen
+   day's entries are listed under the grid. */
+.fc-phoneMonth-view :is(.fc-scrollgrid, th, td) {
+  border: 0 !important;
+}
+
+.fc-phoneMonth-view .fc-col-header-cell-cushion {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.5rem 0;
+}
+
+.fc-phoneMonth-view .fc-daygrid-day {
+  cursor: pointer;
+}
+
+.fc-phoneMonth-view .fc-daygrid-day-frame {
+  min-height: 0;
+  padding: 0.25rem 0;
+}
+
+.fc-phoneMonth-view .fc-daygrid-day-top {
+  align-items: center;
+  flex-direction: column;
+}
+
+.fc-phoneMonth-view .fc-daygrid-day-events,
+.fc-phoneMonth-view .fc-daygrid-day-bg {
+  display: none;
+}
+
+/* every number in a circle's box, so today's disc and the chosen day's
+   ring fall where the plain numbers stand */
+.fc-phoneMonth-view .fc-daygrid-day-number,
+.fc-phoneMonth-view .fc-day-today .fc-daygrid-day-number {
+  border-radius: 50%;
+  height: 2.25rem;
+  line-height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  width: 2.25rem;
+}
+
+/* the dot: there under every day, so the rows keep one height, and
+   coloured where the day holds something */
+.fc-phoneMonth-view .fc-daygrid-day-top::after {
+  border-radius: 50%;
+  content: "";
+  height: 0.3125rem;
+  margin-top: 0.25rem;
+  width: 0.3125rem;
+}
+
+.fc-phoneMonth-view .fc-day-held .fc-daygrid-day-top::after {
+  background: var(--event-dot);
+}
+
+/* the chosen day is ringed in the text colour, today's disc included */
+.fc-phoneMonth-view .fc-day-chosen .fc-daygrid-day-number {
+  box-shadow: 0 0 0 2px var(--color-primary);
+  font-weight: 600;
+}
+
+/* The chosen day: its name, then its entries as the agenda has them, a
+   dot or a task's box, the title, and the time at the far right */
+/* It runs to the card's sides, as the agenda's rows do, and stands clear
+   of the grid's last row of dots (the grid's own foot is pulled down
+   into the card's padding, below) */
+.calendar-day {
+  border-top: solid 1px var(--border-medium);
+  margin: 1.5rem -1rem 0;
+}
+
+.calendar-day-heading {
+  color: var(--color-secondary);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+  padding: 1.25rem 0.5rem 0.5rem;
+}
+
+.calendar-day-entry {
+  align-items: baseline;
+  border-top: solid 1px var(--border-medium);
+  cursor: pointer;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem 0.5rem;
+}
+
+.calendar-day-entry + .calendar-day-entry {
+  border-top-width: 0;
+}
+
+.calendar-day-entry.fc-event-holiday {
+  cursor: default;
+}
+
+.calendar-day-dot {
+  border: 5px solid var(--event-dot);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.fc-event-all-day > .calendar-day-dot {
+  border-color: var(--allday-dot);
+}
+
+.fc-event-kosmos > .calendar-day-dot {
+  border-color: var(--kosmos-dot);
+}
+
+.calendar-day-entry > .fc-task-box {
+  margin-right: 0;
+}
+
+.calendar-day-title {
+  color: var(--color-primary);
+  flex: 1;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.fc-event-overdue > .calendar-day-title {
+  color: var(--urgent);
+}
+
+.calendar-day-time {
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.calendar-day-empty {
+  border-top: solid 1px var(--border-medium);
+  color: var(--color-muted);
+  margin: 0;
+  padding: 0.75rem 0.5rem;
 }
 
 /* The calendar's card closes as tightly below the grid as it sits round

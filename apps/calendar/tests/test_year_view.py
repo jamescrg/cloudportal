@@ -27,7 +27,9 @@ def test_the_year_view_is_remembered():
 
 
 def test_a_phone_opens_the_agenda():
-    assert 'phone ? "listRolling" : this.savedView()' in JS
+    # unless it last had its own month open, which it goes back to
+    assert "phone ? this.savedPhoneView() : this.savedView()" in JS
+    assert 'PHONE_VIEWS.includes(saved) ? saved : "listRolling"' in JS
     assert '"/calendar/calendar/"' in JS
 
 

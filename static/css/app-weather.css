@@ -317,8 +317,10 @@
   white-space: nowrap;
 }
 
-/* on a phone the wind leaves its column for a line under the conditions */
-.forecast-wind-inline {
+/* on a phone the wind leaves its column for a line under the conditions,
+   and a day goes by its short name */
+.forecast-wind-inline,
+.forecast-day-short {
   display: none;
 }
 
@@ -326,12 +328,17 @@
    wind column to a line under the conditions, and the cells close up */
 @media screen and (max-width: 575.98px) {
 
-  .forecast-wind {
+  .forecast-wind,
+  .forecast-day-name {
     display: none;
   }
 
   .forecast-wind-inline {
     display: block;
+  }
+
+  .forecast-day-short {
+    display: inline;
   }
 
   .forecast-hourly .table th,

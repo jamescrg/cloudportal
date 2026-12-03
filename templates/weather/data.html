@@ -249,7 +249,15 @@
                     {% for day in report.daily %}
                         <tr class="forecast-day" title="{{ day.summary }}">
                             <td class="forecast-date">
-                                {{ day.name }}
+                                {# A phone has the day's short name, so the table keeps inside the screen #}
+                                <span class="forecast-day-name">{{ day.name }}</span>
+                                <span class="forecast-day-short">
+                                    {% if forloop.first %}
+                                        Today
+                                    {% else %}
+                                        {{ day.name|slice:":3" }}
+                                    {% endif %}
+                                </span>
                                 <span class="weather-amount">{{ day.date }}</span>
                             </td>
                             <td>{{ day.low }}°</td>

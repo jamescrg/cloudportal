@@ -86,6 +86,12 @@ body:has(> .dev-banner) {
   white-space: nowrap;
 }
 
+/* A page with no panel has its own name there instead, which is not a
+   button */
+.drawer-page-name {
+  cursor: default;
+}
+
 /* Backdrop */
 .drawer-backdrop {
   background: var(--overlay-backdrop);

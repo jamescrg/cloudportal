@@ -13,8 +13,11 @@ const CALENDAR_CONTAINER_ID = "events";
 
 // Phones get the grid's agenda view (listRolling) in place of both the
 // month grid, which is unusable at that width, and the table list, which
-// is not laid out for it.
+// is not laid out for it; and a month of their own (phoneMonth): the grid
+// with a dot under each day that holds something, and the chosen day's
+// entries listed below it.
 const PHONE_WIDTH = 768;
+const PHONE_VIEWS = ["listRolling", "phoneMonth"];
 
 function onPhone() {
   return window.innerWidth <= PHONE_WIDTH;
@@ -209,6 +212,11 @@ document.addEventListener("alpine:init", () => {
     showTasks: false,
     showKosmos: false,
     kosmosConnected: false,
+    // the phone's month: the day chosen (YYYY-MM-DD), its heading, and
+    // what it holds, as the list under the grid shows them
+    selectedDate: "",
+    dayHeading: "",
+    dayEntries: [],
 
     init() {
       const data = this.$el.dataset;
@@ -256,7 +264,12 @@ document.addEventListener("alpine:init", () => {
     },
 
     openAdd() {
-      htmx.ajax("GET", this.addUrl, {
+      // from the phone's month, the new event is on the chosen day
+      const query =
+        this.currentView === "phoneMonth" && this.selectedDate
+          ? `?date=${this.selectedDate}`
+          : "";
+      htmx.ajax("GET", this.addUrl + query, {
         target: "#htmx-modal-container",
         swap: "innerHTML",
       });
@@ -366,9 +379,15 @@ document.addEventListener("alpine:init", () => {
       // shown here, not left to x-show's own turn, so the width is real
       menu.style.display = "block";
       menu.style.position = "fixed";
-      menu.style.top = `${rect.bottom + 4}px`;
       menu.style.right = "auto";
       const width = menu.offsetWidth;
+      // above the button where there is no room below it (a phone's
+      // tools are a bar at the foot of the screen)
+      const below = rect.bottom + 4;
+      menu.style.top =
+        below + menu.offsetHeight > window.innerHeight - 8
+          ? `${Math.max(8, rect.top - 4 - menu.offsetHeight)}px`
+          : `${below}px`;
       const left =
         rect.left + width > window.innerWidth - 8 ? rect.right - width : rect.left;
       menu.style.left = `${Math.max(8, left)}px`;
@@ -478,7 +497,7 @@ document.addEventListener("alpine:init", () => {
         // Core settings. A phone opens the month's agenda with a toolbar
         // pared to navigation; wider screens get the full set of views,
         // the agenda among them.
-        initialView: phone ? "listRolling" : this.savedView(),
+        initialView: phone ? this.savedPhoneView() : this.savedView(),
         ...(requestedDate() ? { initialDate: requestedDate() } : {}),
         // The calendar's own tools ride the toolbar: Add beside the
         // navigation, and the menu (the overlays, Filter, the list view)
@@ -486,10 +505,13 @@ document.addEventListener("alpine:init", () => {
         // FullCalendar and iconed in CSS.
         // On a wider screen Tasks and Kosmos (when connected) stand as
         // toggles of their own, and the views sit behind one dropdown; on
-        // a phone the toggles stay in the menu, and the agenda is the
-        // only view.
+        // a phone the toggles stay in the menu, and one button turns
+        // between the agenda and the month. There the tools are a bar across the foot of the
+        // screen, as the task list's are (app-calendar.css), and the span
+        // in view is named in the bar across the top, where another page
+        // names its folder.
         headerToolbar: phone
-          ? { left: "prev,next add", center: "title", right: "menu today" }
+          ? { left: "prev,next today", center: "", right: "mode menu add" }
           : {
               left: "prev,next today add",
               center: "title",
@@ -520,6 +542,11 @@ document.addEventListener("alpine:init", () => {
             text: "",
             hint: "View",
             click: (event, button) => this.toggleViews(button),
+          },
+          mode: {
+            text: "",
+            hint: "Month or agenda",
+            click: () => this.turnPhoneView(),
           },
         },
         noEventsContent: "No events",
@@ -586,6 +613,19 @@ document.addEventListener("alpine:init", () => {
               }
             },
           },
+          // The phone's month: the month grid with nothing drawn in its
+          // days but a dot (markDays), a letter for each weekday, and no
+          // sixth row unless the month runs to one. A tap on a day
+          // chooses it rather than opening it.
+          phoneMonth: {
+            type: "dayGridMonth",
+            eventDisplay: "none",
+            fixedWeekCount: false,
+            navLinks: false,
+            stickyHeaderDates: false,
+            dayHeaderFormat: { weekday: "narrow" },
+            titleFormat: { month: "long", year: "numeric" },
+          },
         },
 
         // Every other view: the repeat tooltip and a task's box (the
@@ -621,7 +661,12 @@ document.addEventListener("alpine:init", () => {
         eventClick: (info) => this.handleEventClick(info),
         eventDrop: (info) => this.handleEventDrop(info),
         eventResize: (info) => this.handleEventResize(info),
-        dateClick: (info) => this.handleDateClick(info),
+        dateClick: (info) =>
+          info.view.type === "phoneMonth"
+            ? this.chooseDay(this.formatDate(info.date))
+            : this.handleDateClick(info),
+        // the phone's month re-reads its days whenever the entries change
+        eventsSet: () => this.readDays(),
 
         // All-day entries carry a class of their own, so the agenda can
         // leave their dot off (a dot marks a timed entry, as on the grid)
@@ -642,8 +687,20 @@ document.addEventListener("alpine:init", () => {
         datesSet: (info) => {
           this.applyViewHeight(info.view.type);
           this.labelViews(info.view.type);
-          // The agenda is the phone's view, not a choice to carry over
-          if (!phone) {
+          if (phone) {
+            const name = document.querySelector(".drawer-page-name .drawer-fab-label");
+            if (name) {
+              name.textContent = info.view.title;
+            }
+          }
+          // A phone's choice of view is its own, not the desktop's
+          if (phone) {
+            localStorage.setItem("calendar-view-phone", info.view.type);
+            this.$el
+              .querySelector(".fc-mode-button")
+              ?.classList.toggle("fc-mode-month", info.view.type === "phoneMonth");
+            this.keepDayInView(info.view);
+          } else {
             localStorage.setItem("calendar-view", info.view.type);
           }
         },
@@ -672,6 +729,129 @@ document.addEventListener("alpine:init", () => {
       return valid.includes(saved) ? saved : "dayGridMonth";
     },
 
+    savedPhoneView() {
+      const saved = localStorage.getItem("calendar-view-phone");
+      return PHONE_VIEWS.includes(saved) ? saved : "listRolling";
+    },
+
+    turnPhoneView() {
+      this.calendar.changeView(
+        this.calendar.view.type === "phoneMonth" ? "listRolling" : "phoneMonth",
+      );
+    },
+
+    // The phone's month always has a day chosen: the one it had while it
+    // is still in the month shown, else today, else the month's first
+    keepDayInView(view) {
+      if (view.type !== "phoneMonth") {
+        return;
+      }
+      const first = this.formatDate(view.currentStart);
+      const end = this.formatDate(view.currentEnd);
+      const inMonth = (day) => day >= first && day < end;
+      if (!inMonth(this.selectedDate)) {
+        const today = this.formatDate(new Date());
+        this.selectedDate = inMonth(today) ? today : first;
+      }
+      this.readDays();
+    },
+
+    chooseDay(day) {
+      this.selectedDate = day;
+      this.readDays();
+    },
+
+    // The days an entry falls on, first to last. FullCalendar's end is
+    // exclusive: an all-day entry's last day is the one before it, and a
+    // timed one that ends at midnight does not reach into the next.
+    entryDays(event) {
+      const days = [];
+      const day = new Date(event.start);
+      day.setHours(0, 0, 0, 0);
+      const last = new Date(event.end || event.start);
+      if (event.end && (event.allDay || last.getHours() + last.getMinutes() === 0)) {
+        last.setDate(last.getDate() - 1);
+      }
+      last.setHours(0, 0, 0, 0);
+      do {
+        days.push(this.formatDate(day));
+        day.setDate(day.getDate() + 1);
+      } while (day <= last && days.length < 400);
+      return days;
+    },
+
+    // The phone's month, read from the entries: a mark on each day that
+    // holds something (a dot, app-calendar.css), a ring on the chosen
+    // day, and the chosen day's entries in the agenda's order for the
+    // list below the grid
+    readDays() {
+      if (!this.calendar || this.calendar.view.type !== "phoneMonth") {
+        return;
+      }
+      const held = new Set();
+      const entries = [];
+      const time = (date) =>
+        this.calendar.formatDate(date, {
+          hour: "numeric",
+          minute: "2-digit",
+          omitZeroMinute: true,
+          meridiem: "short",
+        });
+      this.calendar.getEvents().forEach((event) => {
+        const days = this.entryDays(event);
+        days.forEach((day) => held.add(day));
+        if (!days.includes(this.selectedDate)) {
+          return;
+        }
+        const props = event.extendedProps || {};
+        // as the agenda has it: the start on the day it starts, "until"
+        // on the last day of one that runs over several, nothing between
+        let label = "";
+        if (!event.allDay) {
+          if (days[0] === this.selectedDate) {
+            label = time(event.start);
+          } else if (days[days.length - 1] === this.selectedDate && event.end) {
+            label = `until ${time(event.end)}`;
+          }
+        }
+        entries.push({
+          key: `${event.id}-${event.startStr}`,
+          event,
+          title: event.title,
+          time: label,
+          task: props.kind === "task",
+          due: props.due_label || "",
+          classes: [...event.classNames, label ? "" : "fc-event-all-day"].join(" "),
+          rank: entryRank(event),
+          start: event.start.getTime(),
+        });
+      });
+      entries.sort(
+        (a, b) =>
+          a.rank - b.rank ||
+          Boolean(a.time) - Boolean(b.time) ||
+          a.start - b.start ||
+          a.title.localeCompare(b.title),
+      );
+      this.dayEntries = entries;
+      const [year, month, date] = this.selectedDate.split("-").map(Number);
+      this.dayHeading = new Date(year, month - 1, date).toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      });
+      this.$el.querySelectorAll(".fc-daygrid-day[data-date]").forEach((cell) => {
+        cell.classList.toggle("fc-day-held", held.has(cell.dataset.date));
+        cell.classList.toggle("fc-day-chosen", cell.dataset.date === this.selectedDate);
+      });
+    },
+
+    // A tap on an entry in the chosen day's list: its box marks a task
+    // done, the rest of the row opens it
+    openDayEntry(entry, jsEvent) {
+      this.openEntry(entry.event, jsEvent.target);
+    },
+
     applyViewHeight(viewType) {
       let height = "auto";
       if (viewType.startsWith("timeGrid")) {
@@ -696,11 +876,16 @@ document.addEventListener("alpine:init", () => {
     handleEventClick(info) {
       info.jsEvent.preventDefault();
       info.jsEvent.stopPropagation();
+      this.openEntry(info.event, info.jsEvent.target);
+    },
 
+    // Opens an entry, from the grid or from the chosen day's list; target
+    // is what was clicked within it
+    openEntry(event, target) {
       // Open the edit modal using HTMX; alpine-components.js opens the
       // modal when the content lands in the container. A task on the grid
       // opens the task form instead.
-      const props = info.event.extendedProps || {};
+      const props = event.extendedProps || {};
       // A holiday is a date, not a record: nothing to open
       if (props.kind === "holiday") {
         return;
@@ -714,14 +899,14 @@ document.addEventListener("alpine:init", () => {
       }
       // A task's box marks it done; it leaves the grid, which shows only
       // open tasks, at once, and comes back if the server says no
-      if (props.kind === "task" && info.jsEvent.target.closest(".fc-task-box")) {
-        this.completeTask(info.event);
+      if (props.kind === "task" && target.closest(".fc-task-box")) {
+        this.completeTask(event);
         return;
       }
       const url =
         props.kind === "task"
           ? `/tasks/${props.task_id}/form`
-          : `/calendar/${info.event.id}/edit`;
+          : `/calendar/${event.id}/edit`;
       htmx.ajax("GET", url, {
         target: "#htmx-modal-container",
         swap: "innerHTML",

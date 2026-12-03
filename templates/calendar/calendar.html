@@ -1,7 +1,8 @@
 {% comment %}
 The grid and its menu share one Alpine component (events-calendar.js):
 the toolbar's sliders button, which FullCalendar draws, opens the menu
-that sits beside the grid, and the views button the list of views. The
+that sits beside the grid, and the views button the list of views. On a
+phone the month has a list under it of the chosen day's entries. The
 Tasks and Kosmos toggles read their state from the data attributes. The container takes a class, not an id: htmx
 copies an existing element's attributes onto a swapped-in element with
 the same id until it settles, which would hand the new container the old
@@ -15,6 +16,30 @@ grid's classes and then strip the new grid's.
          x-init="initCalendar()"
          hx-disinherit="*"
          hx-boost="false"></div>
+    {# The phone's month: the chosen day's entries, listed under the grid as the agenda lists them #}
+    <div class="calendar-day" x-show="currentView === 'phoneMonth'" x-cloak>
+        <h2 class="calendar-day-heading" x-text="dayHeading"></h2>
+        <template x-for="entry in dayEntries" :key="entry.key">
+            <div class="calendar-day-entry"
+                 :class="entry.classes"
+                 role="button"
+                 tabindex="0"
+                 @click="openDayEntry(entry, $event)"
+                 @keydown.enter="openDayEntry(entry, $event)">
+                <template x-if="entry.task">
+                    <span class="fc-task-box" role="button" title="Mark done"></span>
+                </template>
+                <template x-if="!entry.task">
+                    <span class="calendar-day-dot"></span>
+                </template>
+                <span class="calendar-day-title">
+                    <span class="fc-task-due" x-show="entry.due" x-text="entry.due"></span><span x-text="entry.title"></span>
+                </span>
+                <span class="calendar-day-time" x-text="entry.time"></span>
+            </div>
+        </template>
+        <p class="calendar-day-empty" x-show="!dayEntries.length">No events</p>
+    </div>
     <ul class="dropdown-menu calendar-menu"
         x-ref="menu"
         x-show="menuOpen"

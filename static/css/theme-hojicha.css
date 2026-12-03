@@ -123,3 +123,12 @@
   --folder-menu-icon-color: var(--color-muted);
   --folder-count-color: var(--color-muted);
 }
+
+/* On a phone the page is the cards' colour (base-app.css), which is the
+   bar's too, so the bars at the head and foot of the screen take the
+   deeper ground the page has on a wider screen and stand apart from it */
+@media (max-width: 991.98px) {
+  :root {
+    --background-nav: var(--gb-dark);
+  }
+}
