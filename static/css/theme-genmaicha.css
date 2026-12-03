@@ -63,15 +63,12 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
 
-  /* Body & Navigation: the bar is the page a shade deeper, so the cards
-     are the lightest things on it and the open tab is the page showing
-     through */
-  --gm-nav: color-mix(in srgb, var(--gm-ink) 10%, var(--gm-bg));
-  /* and on a phone, where the page is the card's colour and the bars at
-     its head and foot are broad, less deep */
+  /* Body & Navigation: the bar is a card laid across the top. On a
+     phone the page is the card's colour, so the bars at its head and
+     foot are the page's own ground a shade deeper, and stand apart */
   --gm-nav-phone: color-mix(in srgb, var(--gm-ink) 4%, var(--gm-bg));
   --background-body: var(--gm-bg);
-  --background-nav: var(--gm-nav);
+  --background-nav: var(--gm-card);
   --color-nav: var(--gm-muted);
 
   /* Typography */
@@ -202,7 +199,6 @@
     --gm-muted: var(--gb-light4);
     --gm-line-base: var(--gb-dark2);
     --gm-accent: var(--gb-bright-aqua);
-    --gm-nav: color-mix(in srgb, black 32%, var(--gm-bg));
     --gm-nav-phone: color-mix(in srgb, black 12%, var(--gm-bg));
     --gm-accent-ink: var(--gb-dark);
     --gm-star: #fabd2f;
@@ -227,7 +223,6 @@
   --gm-muted: var(--gb-light4);
   --gm-line-base: var(--gb-dark2);
   --gm-accent: var(--gb-bright-aqua);
-  --gm-nav: color-mix(in srgb, black 32%, var(--gm-bg));
   --gm-nav-phone: color-mix(in srgb, black 12%, var(--gm-bg));
   --gm-accent-ink: var(--gb-dark);
   --gm-star: #fabd2f;
@@ -290,7 +285,7 @@ h2 {
 }
 
 /* ==========================================================================
- The bar: a deeper band across the top of the page, ruled along its foot, and
+ The bar: a card across the top of the page, ruled along its foot, and
  the open tab is the page showing through it. The rule runs up over the
  tab and round its flared corners; how it is drawn, and why every part
  of it is a border, is told in theme-matcha-paper.css, whose rules these
