@@ -1,15 +1,17 @@
-"""The mobile sync API, for the CloudPortal Android app: GET sync and POST
-ops, each with an OAuth access token (apps.api.auth); no cookies, no CSRF.
-Both sides keep to one contract (v1): what is sent is in apps.api.sync,
-what is applied in apps.api.ops."""
+"""The mobile sync API, for the CloudPortal Android app: GET sync, GET
+calendar and POST ops, each with an OAuth access token (apps.api.auth); no
+cookies, no CSRF. Both sides keep to one contract (v1): what is sent is in
+apps.api.sync (the tasks) and apps.api.events (the calendar), what is
+applied in apps.api.ops."""
 
 import json
+from datetime import date
 
 from django.core.exceptions import RequestDataTooBig
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
-from apps.api import auth, ops as op_types
+from apps.api import auth, events, ops as op_types
 from apps.api.sync import snapshot
 
 # 200 ops of a few hundred bytes each fit many times over
@@ -40,6 +42,48 @@ def sync(request):
     if access is None:
         return auth.challenge(request)
     return _answer(snapshot(access.user, request.GET.get("cursor") or None))
+
+
+def _day(value):
+    """A YYYY-MM-DD query value as a date; ValueError when it is not one."""
+    if len(value) != 10:
+        raise ValueError(value)
+    return date.fromisoformat(value)
+
+
+@csrf_exempt
+def calendar(request):
+    """The user's calendar from start to end, both YYYY-MM-DD and both or
+    neither given: a month back and two ahead when neither is."""
+    if request.method != "GET":
+        return _not_allowed("GET")
+    access = auth.token_for(request)
+    if access is None:
+        return auth.challenge(request)
+    user = access.user
+
+    start, end = request.GET.get("start"), request.GET.get("end")
+    if not start and not end:
+        first, last = events.default_window(user)
+    else:
+        try:
+            first, last = _day(start or ""), _day(end or "")
+        except ValueError:
+            return _bad_request("start and end must be dates written YYYY-MM-DD.")
+    if last < first:
+        return _bad_request("end must be on or after start.")
+    if (last - first).days > events.MAX_DAYS:
+        return _bad_request(f"At most {events.MAX_DAYS} days at a time.")
+
+    return _answer(
+        events.window(
+            user,
+            first,
+            last,
+            with_kosmos=request.GET.get("kosmos") == "1",
+            have=request.GET.get("have") or None,
+        )
+    )
 
 
 @csrf_exempt

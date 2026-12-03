@@ -41,6 +41,7 @@ urlpatterns = [
     # The mobile sync API, for the Android app
     path("api/v1/sync", api.sync, name="api-sync"),
     path("api/v1/ops", api.ops, name="api-ops"),
+    path("api/v1/calendar", api.calendar, name="api-calendar"),
     # and the weather, for the Android weather app
     path("api/v1/weather", api_weather.weather, name="api-weather"),
     path("api/v1/weather/location", api_weather.location, name="api-weather-location"),

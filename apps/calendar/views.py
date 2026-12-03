@@ -224,9 +224,11 @@ def _initial_from_click(request):
     return initial
 
 
-def _save_event(form, user):
+def _save_event(form, user, push=sync.push_event):
     """Save a valid form's event for the user and push it to Google. The
-    times were typed where the user is now, so that is the event's zone."""
+    times were typed where the user is now, so that is the event's zone.
+    ``push`` is the step that copies it to Google, which the mobile API
+    (apps.api.events) puts off until its own transaction has committed."""
     event = form.save(commit=False)
     event.user = user
     event.time_zone = user.time_zone
@@ -236,7 +238,7 @@ def _save_event(form, user):
         event.end_time = default_end_time(event.start_time)
 
     event.save()
-    return sync.push_event(event)
+    return push(event)
 
 
 @login_required
@@ -266,7 +268,7 @@ def events_add(request):
     return render(request, "calendar/form.html", context)
 
 
-def _save_occurrence(form, event, series, user):
+def _save_occurrence(form, event, series, user, push=sync.push_event):
     """Save an edit to an occurrence of a repeating event.
 
     "This event" saves the one occurrence. "This and following events" with
@@ -282,34 +284,34 @@ def _save_occurrence(form, event, series, user):
     rule = form.rule()
     same_rule = rule == recurrence.rule_of(series)
     if form.cleaned_data.get("scope") != "following" and same_rule:
-        return _save_event(form, user)
+        return _save_event(form, user, push)
 
     if same_rule and form.cleaned_data["date"] == original_date:
-        result = _save_event(form, user)
+        result = _save_event(form, user, push)
         recurrence.update_following(series, event)
         return result
 
-    result = _save_event(form, user)
+    result = _save_event(form, user, push)
     recurrence.end_before(series, original_date, keep=event)
     if rule:
         recurrence.start_series(event, rule)
     return result
 
 
-def save_event_edit(form, event, series, user, before):
+def save_event_edit(form, event, series, user, before, push=sync.push_event):
     """Save a valid edit form for an event, as the event dialog does: a
     lone event may be given a repeat, an occurrence is saved by its scope,
     and the guests are sent the change. ``before`` is what the guests were
     told (invitations.details), taken before the form was bound. Also used
-    by Claude's connector (apps.connector). Returns the Google push's
-    result."""
+    by Claude's connector (apps.connector) and the mobile API (apps.api),
+    which gives its own ``push``. Returns the Google push's result."""
     if series is None:
-        result = _save_event(form, user)
+        result = _save_event(form, user, push)
         rule = form.rule()
         if rule:
             recurrence.start_series(event, rule)
     else:
-        result = _save_occurrence(form, event, series, user)
+        result = _save_occurrence(form, event, series, user, push)
     invitations.after_change(event, before)
     return result
 
