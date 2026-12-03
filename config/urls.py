@@ -41,6 +41,7 @@ urlpatterns = [
     # The mobile sync API, for the Android app
     path("api/v1/sync", api.sync, name="api-sync"),
     path("api/v1/ops", api.ops, name="api-ops"),
+    path("api/v1/calendar", api.calendar, name="api-calendar"),
     # The admin signs in through the site's own sign-in (accounts.views)
     path("admin/login/", account_views.admin_login),
     path("admin/", admin.site.urls),

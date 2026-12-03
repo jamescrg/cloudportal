@@ -11,10 +11,17 @@ import holidays as holidays_lib
 COUNTRY = "US"
 
 
-def feed(first, last):
-    """The federal holidays between two days, as FullCalendar events."""
+def days(first, last):
+    """The federal holidays between two days, in order, as (day, name)."""
     years = range(first.year, last.year + 1)
     calendar = holidays_lib.country_holidays(COUNTRY, years=years, observed=True)
+    return [
+        (day, name) for day, name in sorted(calendar.items()) if first <= day <= last
+    ]
+
+
+def feed(first, last):
+    """The federal holidays between two days, as FullCalendar events."""
     return [
         {
             "id": f"holiday-{day.isoformat()}",
@@ -25,6 +32,5 @@ def feed(first, last):
             "editable": False,
             "extendedProps": {"kind": "holiday"},
         }
-        for day, name in sorted(calendar.items())
-        if first <= day <= last
+        for day, name in days(first, last)
     ]

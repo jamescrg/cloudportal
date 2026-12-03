@@ -14,15 +14,34 @@ template behave as when the change is made on the site. Who may change
 what is as on the site: a user's own tasks and any in a task folder they
 own or are an editor of; only a folder's owner renames or deletes it, and
 an editor deleting it leaves it.
+
+Changes to events go the same way, through the site's event form and its
+save step (apps.calendar.views.save_event_edit), so a repeating event, its
+guests and its notifications behave as on the site. An event is its
+user's alone. Its copy on Google Calendar is made, changed or removed once
+the op's transaction has committed, never inside it: an op undone must
+leave nothing behind on Google, and a failure there is retried by the
+calendar's own sync (apps.calendar.sync.reconcile).
 """
 
 import uuid
 from datetime import date, datetime, time
+from functools import partial
+from types import SimpleNamespace
 
 from django.db import IntegrityError, transaction
 
 from apps.api.models import AppliedOp
 from apps.api.sync import reachable_tasks
+from apps.calendar import (
+    google,
+    invitations,
+    recurrence as event_recurrence,
+    sync as calendar_sync,
+)
+from apps.calendar.forms import EventForm, ReminderForm as EventReminderForm
+from apps.calendar.models import Event, EventReminder, PendingGoogleDeletion
+from apps.calendar.views import _save_event, save_event_edit
 from apps.common.models import is_zone, zone_or_default
 from apps.connector.tools import _errors, _form_data
 from apps.folders.folders import get_accessible_folder_ids
@@ -45,6 +64,18 @@ TASK_FIELDS = {
     "archived",
     "repeat",
 }
+EVENT_FIELDS = {
+    "title",
+    "date",
+    "end_date",
+    "start_time",
+    "end_time",
+    "time_zone",
+    "location",
+    "repeat",
+}
+EVENT_WHEN = {"date", "end_date", "start_time", "end_time", "time_zone"}
+SCOPES = ("this", "following")
 
 
 class OpError(Exception):
@@ -406,7 +437,262 @@ def folder_delete(user, op):
     return {}
 
 
+# --- events ------------------------------------------------------------------
+
+
+def _event(user, op):
+    event_id = _resolve(user, op.get("event"), "event", "event")
+    event = (
+        Event.objects.select_related("series").filter(pk=event_id, user=user).first()
+    )
+    if event is None:
+        raise OpError("gone", f"There is no event {event_id}.")
+    return event
+
+
+def _scope(op):
+    """Which occurrences of a repeating event an op reaches: this one, or
+    this and the ones after it."""
+    scope = op.get("scope") or "this"
+    if scope not in SCOPES:
+        raise invalid("scope must be this or following.")
+    return scope
+
+
+def _push_after_commit(event):
+    """The event dialog's push to Google, put off until the op has
+    committed. A failure then is logged and left to the calendar's sync."""
+    transaction.on_commit(partial(calendar_sync.push_event, event), robust=True)
+    return "skipped"
+
+
+def _delete_on_google(user, google_id):
+    """Take a deleted event off Google now, where it can be; the record
+    made with the delete keeps it queued until it has gone."""
+    if google.check_credentials(user) and google.delete_event_by_id(user, google_id):
+        PendingGoogleDeletion.objects.filter(user=user, google_id=google_id).delete()
+
+
+def _when_changes(event, user, fields):
+    """The event form's date, end date and times for what the op asks: the
+    parts it names, the rest as the event has them, read in the zone it
+    gives (or the user's), and given to the form where the user is, as the
+    site's dialog has them. Without a start time the event is all day and
+    has no end time."""
+    if "time_zone" in fields:
+        zone = fields["time_zone"]
+        if not isinstance(zone, str) or not is_zone(zone):
+            raise invalid("time_zone must be a time zone name, as America/New_York.")
+    else:
+        zone = user.time_zone
+    if event.pk:
+        shown = event.in_zone(zone)
+    else:
+        shown = SimpleNamespace(
+            date=None, end_date=None, start_time=None, end_time=None
+        )
+
+    def part(name, read):
+        return read(fields[name], name) if name in fields else getattr(shown, name)
+
+    first = part("date", _date)
+    if first is None:
+        raise invalid("date is required.")
+    last = part("end_date", _date)
+    start = part("start_time", _time)
+    end = part("end_time", _time) if start is not None else None
+    if last is not None and last < first:
+        raise invalid("End date must be after the date.")
+
+    if start is None:
+        return {
+            "date": first.isoformat(),
+            "end_date": last.isoformat() if last else "",
+            "start_time": "",
+            "end_time": "",
+        }
+    here, there = zone_or_default(zone), zone_or_default(user.time_zone)
+    begins = datetime.combine(first, start, tzinfo=here).astimezone(there)
+    changes = {
+        "date": begins.date().isoformat(),
+        "start_time": hhmm(begins.time()),
+        "end_date": "",
+        "end_time": "",
+    }
+    if end is None:
+        # No end yet (the save gives it an hour): its last day moves as
+        # its first has
+        if last is not None:
+            changes["end_date"] = (last + (begins.date() - first)).isoformat()
+        return changes
+    ends = datetime.combine(last or first, end, tzinfo=here).astimezone(there)
+    if ends <= begins:
+        raise invalid("End time must be after start time.")
+    changes["end_time"] = hhmm(ends.time())
+    if ends.date() > begins.date():
+        changes["end_date"] = ends.date().isoformat()
+    return changes
+
+
+def _event_changes(user, event, fields):
+    """The event dialog's fields an op asks to change, as it would post
+    them."""
+    if not isinstance(fields, dict):
+        raise invalid("fields must be an object.")
+    unknown = set(fields) - EVENT_FIELDS
+    if unknown:
+        raise invalid("Unknown fields: " + ", ".join(sorted(unknown)) + ".")
+    changes = {}
+    if "title" in fields:
+        title = fields["title"]
+        if not isinstance(title, str):
+            raise invalid("title must be text.")
+        changes["description"] = title.strip()
+    if EVENT_WHEN & set(fields):
+        changes.update(_when_changes(event, user, fields))
+    if "location" in fields:
+        location = fields["location"]
+        if location is not None and not isinstance(location, str):
+            raise invalid("location must be text or null.")
+        changes["location"] = (location or "").strip()
+    if "repeat" in fields:
+        changes.update(_repeat_changes(fields["repeat"]))
+    return changes
+
+
+def event_create(user, op):
+    fields = op.get("fields")
+    if not isinstance(fields, dict) or not isinstance(fields.get("title"), str):
+        raise invalid("fields.title is required.")
+    data = {
+        "description": "",
+        "date": "",
+        "end_date": "",
+        "start_time": "",
+        "end_time": "",
+        "location": "",
+        "repeat": "",
+        "interval": "1",
+        "ends": "never",
+    }
+    data.update(_event_changes(user, Event(user=user), fields))
+    form = EventForm(data)
+    if not form.is_valid():
+        raise invalid(_errors(form))
+    _save_event(form, user, push=_push_after_commit)
+    rule = form.rule()
+    if rule:
+        event_recurrence.start_series(form.instance, rule)
+    return {"event_id": form.instance.pk}
+
+
+def event_update(user, op):
+    """As the event dialog's Save: on an occurrence of a repeating event,
+    ``scope`` says whether the change is this one's or this and the
+    following ones' ("this" unless given)."""
+    event = _event(user, op)
+    series = event.series
+    # what the guests were told, to send again if it changes
+    before = invitations.details(event)
+    shown = event.in_zone(user.time_zone)
+    if series is not None:
+        initial = vars(shown) | event_recurrence.form_initial(series)
+    else:
+        initial = vars(shown) | {"weekdays": [str(shown.date.weekday())]}
+    opened = EventForm(instance=event, initial=initial, series=series)
+    data = _form_data(opened)
+    if series is not None:
+        data["scope"] = _scope(op)
+    data.update(_event_changes(user, event, op.get("fields")))
+    form = EventForm(data, instance=event, series=series)
+    if not form.is_valid():
+        raise invalid(_errors(form))
+    save_event_edit(form, event, series, user, before, push=_push_after_commit)
+    return {}
+
+
+def event_delete(user, op):
+    """As the event dialog's Delete: an occurrence deleted with scope
+    "following" ends its series there; otherwise the one event goes, its
+    guests told it is off."""
+    try:
+        event = _event(user, op)
+    except OpError as error:
+        if error.error == "gone":
+            return {}
+        raise
+    if event.series is not None and _scope(op) == "following":
+        event_recurrence.end_before(event.series, event.date)
+        return {}
+    invitations.send_cancellation(event, list(event.guests.all()))
+    if event.google_id:
+        PendingGoogleDeletion.objects.get_or_create(
+            user=user, google_id=event.google_id
+        )
+        transaction.on_commit(
+            partial(_delete_on_google, user, event.google_id), robust=True
+        )
+    event.delete()
+    return {}
+
+
+def _reminder_key(channel, amount, unit, at):
+    return (channel, amount, unit, at)
+
+
+def event_set_reminders(user, op):
+    """Make the event's notifications the ones given. Those it has already
+    stay as they are (one sent is not sent again); the rest are added and
+    removed as the dialog would, which on a repeating event reaches the
+    later occurrences too."""
+    event = _event(user, op)
+    wanted = op.get("reminders")
+    if not isinstance(wanted, list) or len(wanted) > MAX_REMINDERS:
+        raise invalid(f"reminders must be a list of at most {MAX_REMINDERS}.")
+    timed = bool(event.start_time)
+    cleaned = []
+    for index, reminder in enumerate(wanted):
+        if not isinstance(reminder, dict):
+            raise invalid(f"reminders[{index}] must be an object.")
+        amount = reminder.get("amount")
+        data = {
+            "channel": reminder.get("channel") or "",
+            "amount": "" if amount is None else str(_int(amount, "amount")),
+            "unit": reminder.get("unit") or "",
+            "time": reminder.get("time") or "",
+        }
+        if data["time"]:
+            _time(data["time"], f"reminders[{index}].time")
+        form = EventReminderForm(data, event=event, timed=timed)
+        if not form.is_valid():
+            raise invalid(f"reminders[{index}]: " + _errors(form))
+        cleaned.append(form.cleaned_data)
+
+    missing = [
+        _reminder_key(c["channel"], c["amount"], c["unit"], c["time"]) for c in cleaned
+    ]
+    for reminder in list(event.reminders.all()):
+        key = _reminder_key(
+            reminder.channel, reminder.amount, reminder.unit, reminder.time
+        )
+        if key in missing:
+            missing.remove(key)
+            continue
+        reminder.delete()
+        event_recurrence.remove_reminder(event, reminder)
+    for channel, amount, unit, at in missing:
+        reminder = EventReminder.objects.create(
+            event=event, channel=channel, amount=amount, unit=unit, time=at
+        )
+        event_recurrence.add_reminder(event, reminder)
+    return {}
+
+
 HANDLERS = {
+    "event.create": event_create,
+    "event.update": event_update,
+    "event.delete": event_delete,
+    "event.set_reminders": event_set_reminders,
     "task.create": task_create,
     "task.update": task_update,
     "task.complete": task_complete,
