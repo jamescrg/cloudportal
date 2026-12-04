@@ -35,7 +35,8 @@
               crossorigin="use-credentials">
         <meta name="theme-color" content="#f5f5f4">
         <meta name="mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-title" content="{{ site_handle }}">
+        <meta name="apple-mobile-web-app-title"
+              content="CloudPortal{% if env == 'dev' %} Dev{% endif %}">
         <!-- set viewport for mobile devices -->
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <!-- CSS reset -->

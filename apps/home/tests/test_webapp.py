@@ -22,7 +22,8 @@ def test_the_manifest_installs_the_whole_site_as_a_window_of_its_own():
     manifest = json.loads(response.content)
     assert manifest["start_url"] == "/" and manifest["scope"] == "/"
     assert manifest["display"] == "standalone"
-    assert settings.SITE_NAME in manifest["name"]
+    assert manifest["name"].startswith("CloudPortal")
+    assert manifest["short_name"] == manifest["name"]
 
 
 def test_the_manifests_icons_are_files_that_exist():

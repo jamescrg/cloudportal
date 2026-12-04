@@ -21,6 +21,10 @@ SHORTCUTS = [
     ("Contacts", "/contacts/"),
 ]
 
+# The name under the app's icon and on its window; the site's own name
+# (SITE_NAME) is its address, which is no name for an app
+APP_NAME = "CloudPortal"
+
 # The splash screen's ground, and the bar's colour until a page has
 # loaded and set its own from the theme (static/js/web-app.js)
 BACKGROUND = "#f5f5f4"
@@ -42,7 +46,7 @@ def manifest(request):
     named apart and with the orange cloud, so the two can sit side by side."""
     dev = settings.ENV == "dev"
     colour = "orange" if dev else "matcha"
-    name = f"{settings.SITE_NAME} Dev" if dev else settings.SITE_NAME
+    name = f"{APP_NAME} Dev" if dev else APP_NAME
     response = JsonResponse(
         {
             "id": "/",
