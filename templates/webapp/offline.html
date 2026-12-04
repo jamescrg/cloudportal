@@ -1,0 +1,32 @@
+{% load static %}
+<!DOCTYPE html>
+{# Shown by the service worker in place of a page it could not fetch; its stylesheets and mark are kept by the worker with it (static/js/service-worker.js) #}
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="description" content="Personal home management app">
+        <meta name="keywords" content="tasks, notes, contacts, favorites">
+        <title>{{ site_handle }}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="{% static 'css/base-colors.css' %}">
+        <link rel="stylesheet" href="{% static 'css/base-app.css' %}">
+        <link rel="stylesheet" href="{% static 'css/base-errors.css' %}">
+    </head>
+    <body>
+        <div class="page-vertical-centered">
+            <div class="card page-horizontal-centered">
+                <div class="card-body">
+                    <img src="{% static 'images/cloudy-matcha.svg' %}"
+                         alt="{{ site_handle }}"
+                         width="48"
+                         height="48"
+                         class="auth-logo">
+                    <p class="card-text">You're offline.</p>
+                    <p class="card-text">
+                        {{ site_handle }} needs a connection. <a class="error-link" href="">Try again</a> when it is back.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>

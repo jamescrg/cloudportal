@@ -11,7 +11,7 @@ from apps.contacts import views as contacts
 from apps.favorites import views as favorites
 from apps.finance import views as finance
 from apps.folders import views as folders
-from apps.home import views as home
+from apps.home import views as home, webapp
 from apps.lab import views as lab
 from apps.management.pagination import change_page
 from apps.quotes import views as quotes
@@ -97,6 +97,10 @@ urlpatterns = [
         folders.delete_htmx,
         name="folder-delete-htmx",
     ),
+    # the site as an installed app
+    path("manifest.webmanifest", webapp.manifest, name="web-app-manifest"),
+    path("service-worker.js", webapp.service_worker, name="web-app-worker"),
+    path("offline/", webapp.offline, name="web-app-offline"),
     # home
     path("", home.index, name="home-index"),
     path("home/", home.index, name="home"),
