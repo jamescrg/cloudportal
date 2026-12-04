@@ -1,0 +1,1007 @@
+/* ==========================================================================
+ Paper: Kosmos's Paper theme, which is after the Booklist app. Two grounds
+ and no more: the page, and a card a little lighter than it. Everything
+ is ruled in one warm line, nothing casts a shadow on the page, the ink
+ is a warm near-black, and one muted green does all the accent's work:
+ links, what acts, the focus ring. Nothing is bold: what leads is at the
+ 500 weight.
+
+ It follows the device, light or dark, unless held to one, and has no
+ atmosphere. Its dark side is the day's paper turned down, warm charcoal
+ and parchment, not Gruvbox. It is laid over Matcha (theme-matcha.css,
+ always loaded): first the colours, by the tokens every stylesheet
+ reads, then the parts the tokens cannot reach.
+
+ The colours are Kosmos's (~/law, palette.css and colors.css: the
+ --genmaicha-* and --paper-night-* values), and are kept the same as
+ they are there.
+========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,100..900;1,100..900&display=swap");
+
+:root {
+  color-scheme: light;
+
+  /* The page, the card, the line, the inks and the green */
+  --paper-bg: oklch(0.94 0.008 91);
+  --paper-card: oklch(0.967 0.008 91.5);
+  --paper-line: oklch(0.756 0.041 82.3);
+  --paper-ink: oklch(0.427 0.006 48.6);
+  --paper-ink-strong: oklch(0.344 0.007 48.4);
+  --paper-muted: oklch(0.5 0.023 62.5);
+  --paper-muted-light: oklch(0.62 0.022 65);
+  --paper-accent: oklch(0.534 0.082 155.4);
+  --paper-accent-mid: oklch(0.58 0.086 155.4);
+  --paper-accent-deep: oklch(0.47 0.076 155.4);
+  --paper-accent-ink: var(--paper-card);
+  --paper-star: oklch(0.618 0.128 70.7);
+  --paper-error: oklch(0.437 0.179 28.3);
+  /* Delete's words and line: a brick red as strong as the green, ink on
+     paper rather than the warning red's screen red */
+  --paper-delete: oklch(0.5 0.1 30);
+  --paper-orange: var(--gb-faded-orange);
+  --paper-blue: var(--gb-faded-blue);
+  --paper-purple: var(--gb-faded-purple);
+
+  /* and what it makes of them: the rule between rows is the line at a
+     little over half strength, a row under the pointer has a breath of
+     the accent in it, and a chosen one twice that */
+  --paper-line-soft: color-mix(in srgb, var(--paper-line) 55%, transparent);
+  --paper-line-strong: color-mix(in srgb, var(--paper-muted) 45%, var(--paper-line));
+  --paper-hover: color-mix(in srgb, var(--paper-accent) 7%, var(--paper-card));
+  --paper-selected: color-mix(in srgb, var(--paper-accent) 14%, var(--paper-card));
+  --paper-selected-line: color-mix(in srgb, var(--paper-accent) 40%, var(--paper-line));
+  /* an icon that only marks a row: the muted ink, let back toward the card */
+  --paper-quiet: color-mix(in srgb, var(--paper-muted) 70%, var(--paper-card));
+
+  /* A switch that is on is turned inside out: the ink for its ground and
+     the page's colour for its words */
+  --paper-on: var(--paper-ink);
+  --paper-on-line: var(--paper-ink);
+  --paper-on-ink: var(--paper-bg);
+  /* The column a table is sorted by: a round chip, a wash of the green
+     ruled in the green let into the line */
+  --paper-chip: color-mix(in srgb, var(--paper-accent) 35%, transparent);
+  --paper-chip-line: color-mix(in srgb, var(--paper-accent) 60%, var(--paper-line));
+
+  /* The check mark of a ticked box */
+  --paper-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+
+  --paper-font: "Noto Sans", sans-serif;
+
+  /* Border Radius: rounder than Matcha's */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  /* Body & Navigation: the bar is a card laid across the top. On a
+     phone the page is the card's colour, so the bars at its head and
+     foot are the page's own ground a shade deeper, and stand apart */
+  --paper-nav-phone: color-mix(in srgb, var(--paper-ink) 4%, var(--paper-bg));
+  /* Site icons shown thematic (interface.css) are washed in the accent's
+     green rather than Matcha's lime */
+  --favicon-tint: grayscale(1) sepia(1) hue-rotate(92deg) saturate(1.3) brightness(0.82);
+  --background-body: var(--paper-bg);
+  --background-nav: var(--paper-card);
+  --color-nav: var(--paper-muted);
+
+  /* Typography */
+  --color-primary: var(--paper-ink);
+  --color-secondary: var(--paper-muted);
+  --color-muted: var(--paper-quiet);
+  --color-faint: var(--paper-line);
+  --color-strong: var(--paper-ink-strong);
+
+  /* Links */
+  --link: var(--paper-accent);
+  --link-hover: var(--paper-accent-deep);
+
+  /* Backgrounds: a field is a hollow in its card, the page's colour; a
+     control is the card's own colour inside the line */
+  --background-subnav: var(--paper-bg);
+  --background-subnav-tab-active: var(--paper-card);
+  --background-control: var(--paper-card);
+  --background-section: var(--paper-card);
+  --background-light: var(--paper-bg);
+
+  /* Borders */
+  --border-medium: var(--paper-line);
+  --border-medium-dark: var(--paper-line-strong);
+  --border-dark: var(--paper-line-strong);
+
+  /* Buttons */
+  --button-primary-background: var(--paper-accent);
+  --button-primary-color: var(--paper-accent-ink);
+  --button-secondary-background: var(--paper-card);
+  --button-secondary-color: var(--paper-ink);
+  --button-secondary-muted: var(--paper-muted);
+  --button-success-bg: var(--paper-accent);
+  --button-success-color: var(--paper-accent-ink);
+  --button-danger-bg: var(--paper-card);
+  --button-danger-color: var(--paper-delete);
+  --button-toolbar: var(--paper-ink);
+
+  /* Shadows & Overlays: nothing on the page casts one; what floats over
+     it (a menu, a dialog) does */
+  --shadow-color: rgb(0 0 0 / 12%);
+  --shadow-color-heavy: rgb(0 0 0 / 20%);
+  --card-shadow: none;
+  --overlay-backdrop: rgb(0 0 0 / 45%);
+  --overlay-heavy: rgb(0 0 0 / 45%);
+
+  /* Selection */
+  --selected-background: var(--paper-selected);
+  --selected-border: var(--paper-selected-line);
+  --selected-color: var(--paper-ink-strong);
+  --switch-on: var(--paper-accent);
+  --switch-on-border: var(--paper-accent);
+  --icon-violet: var(--paper-accent);
+
+  /* Labels */
+  --label-gray: var(--paper-bg);
+
+  /* Status */
+  --color-danger: var(--paper-error);
+  --color-success: var(--paper-accent);
+  --urgent: var(--paper-error);
+  --color-accent: var(--paper-accent);
+  --color-accent-strong: var(--paper-accent);
+
+  /* Alerts */
+  --alert-success-bg: color-mix(in srgb, var(--paper-accent) 14%, var(--paper-card));
+  --alert-success-border: color-mix(in srgb, var(--paper-accent) 40%, var(--paper-line));
+  --alert-success-color: var(--paper-accent);
+  --alert-danger-bg: color-mix(in srgb, var(--paper-error) 9%, var(--paper-card));
+  --alert-danger-border: color-mix(in srgb, var(--paper-error) 35%, var(--paper-card));
+  --alert-danger-color: var(--paper-error);
+
+  /* Highlights: Kosmos's paper washes, each hue set as a colour on this
+     paper, just under the card. The dark side lets each hue into the
+     card. */
+  --hl-blue: oklch(0.93 0.019 241);
+  --hl-gray: var(--paper-bg);
+  --hl-green: oklch(0.93 0.038 126);
+  --hl-orange: oklch(0.93 0.037 68);
+  --hl-purple: oklch(0.93 0.017 310);
+  --hl-red: oklch(0.93 0.03 37);
+  --hl-slate: var(--paper-bg);
+  --hl-yellow: oklch(0.955 0.036 96);
+  /* and the editor's marks, each hue let into the card */
+  --mark-yellow: color-mix(in srgb, var(--paper-star) 26%, var(--paper-card));
+  --mark-green: color-mix(in srgb, var(--paper-accent) 24%, var(--paper-card));
+  --mark-red: color-mix(in srgb, var(--paper-error) 18%, var(--paper-card));
+  --mark-purple: color-mix(in srgb, var(--paper-purple) 22%, var(--paper-card));
+  --mark-orange: color-mix(in srgb, var(--paper-orange) 22%, var(--paper-card));
+  --mark-citation: var(--paper-bg);
+  --mark-gray: color-mix(in srgb, var(--paper-line) 45%, var(--paper-card));
+  --search-highlight: color-mix(in srgb, var(--paper-star) 32%, var(--paper-card));
+  --search-highlight-current: color-mix(in srgb, var(--paper-star) 62%, var(--paper-card));
+
+  /* Calendar entries. An all-day event is the selected wash a step
+     deeper, ruled in the accent let into the line; a task is a hollow,
+     the page's colour inside the plain line; a dot is the accent. */
+  --calendar-chip: var(--paper-bg);
+  --calendar-allday: color-mix(in srgb, var(--paper-accent) 20%, var(--paper-card));
+  --calendar-allday-color: var(--paper-ink);
+  --calendar-allday-dot: var(--paper-accent);
+  --calendar-task: var(--paper-bg);
+  --calendar-task-color: var(--paper-ink);
+  --calendar-task-icon: var(--paper-muted);
+  --calendar-chip-border: color-mix(in srgb, var(--paper-accent) 30%, var(--paper-line));
+  --calendar-holiday: color-mix(in srgb, var(--paper-blue) 20%, var(--paper-card));
+  --calendar-dot: var(--paper-accent);
+  /* Tables: the head has no ground of its own */
+  --background-table-header: transparent;
+
+  /* Folder list */
+  --folder-menu-icon-color: var(--paper-line-strong);
+  --folder-count-color: var(--paper-muted);
+
+  /* The bar's rule */
+  --nav-rule: var(--paper-line);
+}
+
+/* The dark side, Paper at night: as the device is set, unless the device
+   is held to the light (data-scheme, from Settings); and whatever the
+   device is set to where it is held to the dark. The two blocks are the
+   same. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) {
+    color-scheme: dark;
+
+    --paper-bg: oklch(0.235 0.006 75);
+    --paper-card: oklch(0.272 0.007 75);
+    --paper-line: oklch(0.36 0.014 78);
+    --paper-line-strong: oklch(0.43 0.016 78);
+    --paper-ink: oklch(0.82 0.026 84);
+    --paper-ink-strong: oklch(0.88 0.028 85);
+    --paper-muted: oklch(0.71 0.022 78);
+    --paper-muted-light: oklch(0.62 0.018 72);
+    --paper-accent: oklch(0.7 0.085 155);
+    --paper-accent-mid: oklch(0.62 0.08 155);
+    --paper-accent-deep: var(--paper-accent);
+    --paper-accent-ink: var(--paper-bg);
+    --paper-star: oklch(0.78 0.11 80);
+    --paper-error: oklch(0.64 0.13 30);
+    --paper-delete: var(--paper-error);
+    --paper-orange: oklch(0.7 0.11 55);
+    --paper-blue: oklch(0.7 0.085 250);
+    --paper-purple: oklch(0.68 0.07 350);
+    --paper-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23201e1b' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+
+    /* What is open, chosen or on is drawn in the line and the letter, both
+       in the cream of the ink, not in a wash; the green stays with what
+       acts */
+    --paper-on: transparent;
+    --paper-on-line: color-mix(in oklch, var(--paper-ink-strong) 70%, var(--paper-line));
+    --paper-on-ink: var(--paper-ink-strong);
+    --paper-selected: transparent;
+    --paper-selected-line: var(--paper-on-line);
+    --paper-chip: transparent;
+    --paper-chip-line: var(--paper-on-line);
+
+    /* The highlights: each hue let into the card */
+    --hl-blue: color-mix(in srgb, var(--paper-blue) 12%, var(--paper-card));
+    --hl-green: color-mix(in srgb, var(--paper-accent) 12%, var(--paper-card));
+    --hl-orange: color-mix(in srgb, var(--paper-orange) 12%, var(--paper-card));
+    --hl-purple: color-mix(in srgb, var(--paper-purple) 12%, var(--paper-card));
+    --hl-red: color-mix(in srgb, var(--paper-error) 10%, var(--paper-card));
+    --hl-yellow: color-mix(in srgb, var(--paper-star) 14%, var(--paper-card));
+
+    /* The calendar's chips are not filled: a colour is a rail at the
+       chip's left, the green for an all-day event and a blue for a
+       holiday, inside a line strong enough to stand off the dark */
+    --calendar-allday: transparent;
+    --calendar-holiday: transparent;
+    --calendar-chip-border: var(--paper-line-strong);
+    --paper-rail: 3px solid var(--paper-accent);
+    --paper-rail-holiday: 3px solid var(--paper-blue);
+
+    --paper-nav-phone: color-mix(in srgb, black 12%, var(--paper-bg));
+    --favicon-tint: grayscale(1) sepia(1) hue-rotate(78deg) saturate(1) brightness(1.02);
+    --shadow-color: rgb(0 0 0 / 30%);
+    --shadow-color-heavy: rgb(0 0 0 / 40%);
+  }
+}
+
+:root[data-scheme="dark"] {
+  color-scheme: dark;
+
+  --paper-bg: oklch(0.235 0.006 75);
+  --paper-card: oklch(0.272 0.007 75);
+  --paper-line: oklch(0.36 0.014 78);
+  --paper-line-strong: oklch(0.43 0.016 78);
+  --paper-ink: oklch(0.82 0.026 84);
+  --paper-ink-strong: oklch(0.88 0.028 85);
+  --paper-muted: oklch(0.71 0.022 78);
+  --paper-muted-light: oklch(0.62 0.018 72);
+  --paper-accent: oklch(0.7 0.085 155);
+  --paper-accent-mid: oklch(0.62 0.08 155);
+  --paper-accent-deep: var(--paper-accent);
+  --paper-accent-ink: var(--paper-bg);
+  --paper-star: oklch(0.78 0.11 80);
+  --paper-error: oklch(0.64 0.13 30);
+  --paper-delete: var(--paper-error);
+  --paper-orange: oklch(0.7 0.11 55);
+  --paper-blue: oklch(0.7 0.085 250);
+  --paper-purple: oklch(0.68 0.07 350);
+  --paper-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23201e1b' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+
+  /* What is open, chosen or on is drawn in the line and the letter, both
+     in the cream of the ink, not in a wash; the green stays with what
+     acts */
+  --paper-on: transparent;
+  --paper-on-line: color-mix(in oklch, var(--paper-ink-strong) 70%, var(--paper-line));
+  --paper-on-ink: var(--paper-ink-strong);
+  --paper-selected: transparent;
+  --paper-selected-line: var(--paper-on-line);
+  --paper-chip: transparent;
+  --paper-chip-line: var(--paper-on-line);
+
+  /* The highlights: each hue let into the card */
+  --hl-blue: color-mix(in srgb, var(--paper-blue) 12%, var(--paper-card));
+  --hl-green: color-mix(in srgb, var(--paper-accent) 12%, var(--paper-card));
+  --hl-orange: color-mix(in srgb, var(--paper-orange) 12%, var(--paper-card));
+  --hl-purple: color-mix(in srgb, var(--paper-purple) 12%, var(--paper-card));
+  --hl-red: color-mix(in srgb, var(--paper-error) 10%, var(--paper-card));
+  --hl-yellow: color-mix(in srgb, var(--paper-star) 14%, var(--paper-card));
+
+  /* The calendar's chips are not filled: a colour is a rail at the
+     chip's left, the green for an all-day event and a blue for a
+     holiday, inside a line strong enough to stand off the dark */
+  --calendar-allday: transparent;
+  --calendar-holiday: transparent;
+  --calendar-chip-border: var(--paper-line-strong);
+  --paper-rail: 3px solid var(--paper-accent);
+  --paper-rail-holiday: 3px solid var(--paper-blue);
+
+  --paper-nav-phone: color-mix(in srgb, black 12%, var(--paper-bg));
+  --favicon-tint: grayscale(1) sepia(1) hue-rotate(78deg) saturate(1) brightness(1.02);
+  --shadow-color: rgb(0 0 0 / 30%);
+  --shadow-color-heavy: rgb(0 0 0 / 40%);
+}
+
+/* ==========================================================================
+ Type: Kosmos's face, and weight at 500, never bold: headings, a table's
+ heads and a field's name (in the muted ink), the open page, what is on
+ or chosen, the button that finishes the job
+========================================================================== */
+
+body {
+  font-family: var(--paper-font);
+}
+
+h1 {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+h2 {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.table th,
+.form-compact .form-group > label,
+.setting-label,
+.form-label {
+  color: var(--paper-muted);
+  font-weight: 500;
+}
+
+/* What the app's own stylesheets set bold or semibold comes down to the
+   500 with the rest: heads, totals, the calendar's titles and day names,
+   a section's title. What a person has made bold in a note stays bold. */
+th,
+.text-bold,
+.text-semibold,
+.total,
+.symbol,
+.finance,
+.search .search-section-title,
+.weather-alert-event,
+.weather-units a.active,
+.weather-day-divider td,
+.fc .fc-multimonth-title,
+.fc .fc-list-day-side-text,
+.fc .fc-list-event-title a,
+.fc-phoneMonth-view .fc-col-header-cell-cushion,
+.fc-phoneMonth-view .fc-day-chosen .fc-daygrid-day-number,
+.calendar-day-heading,
+.calendar-day-title {
+  font-weight: 500;
+}
+
+/* The calendar's chips say their weight with !important, so this does */
+.fc-event:not(.fc-list-event) .fc-event-title,
+.fc-event:not(.fc-list-event) .fc-event-time,
+.fc-event:not(.fc-list-event) .fc-event-main,
+.fc-daygrid-event .fc-event-title,
+.fc-timegrid-event .fc-event-main,
+.fc .fc-list-event .fc-event-title {
+  font-weight: 500 !important;
+}
+
+/* ==========================================================================
+ The bar: a card across the top of the page, ruled along its foot, and
+ the open tab is the page showing through it. The rule runs up over the
+ tab and round its flared corners.
+
+ Every part of it is a border, which a browser draws on whole device
+ pixels, so it is as thin as the app's other rules on a scaled display
+ (a shadow there comes out a pixel thicker). Each corner is a quarter of
+ the bar, ruled along its curve, with the page's colour filling the rest
+ of its square.
+
+ On a display scaled by a fraction, two things drawn to the same edge
+ can land a device pixel apart. So nothing here hides a line by ending
+ exactly where the line does: the tab runs a pixel past the bar's foot,
+ over the bar's rule, and each corner's fill runs a pixel into the tab
+ and a pixel below the bar, over the tab's own side.
+========================================================================== */
+
+.navbar {
+  position: relative;
+}
+
+.navbar::before {
+  border-bottom: 1px solid var(--nav-rule);
+  bottom: 0;
+  content: "";
+  left: 0;
+  position: absolute;
+  right: 0;
+}
+
+.navbar > .container {
+  display: flow-root;
+}
+
+.nav-scroll-container {
+  margin-bottom: -1px;
+  padding-bottom: 1px;
+}
+
+.navbar .active {
+  border: 1px solid var(--nav-rule);
+  border-bottom: 0;
+  box-shadow: none;
+  margin: -1px -1px -1px;
+}
+
+.navbar .active::before,
+.navbar .active::after {
+  background: none;
+  border-bottom: 1px solid var(--nav-rule);
+  bottom: 1px;
+  box-shadow: 0 0 0 var(--radius-lg) var(--background-body);
+  box-sizing: border-box;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.navbar .active::before {
+  border-bottom-right-radius: var(--radius-lg);
+  border-right: 1px solid var(--nav-rule);
+  clip-path: inset(1px -1px -1px 1px);
+}
+
+.navbar .active::after {
+  border-bottom-left-radius: var(--radius-lg);
+  border-left: 1px solid var(--nav-rule);
+  clip-path: inset(1px 1px -1px -1px);
+}
+
+/* The open page's name is in the ink; the rest wait in the muted, and
+   come up to the ink under the pointer */
+.navbar a:hover,
+.navbar .active > a,
+.account-button:hover {
+  color: var(--paper-ink);
+}
+
+.navbar .active > a {
+  font-weight: 500;
+}
+
+/* The words, and the icons with them, sit a pixel lower than the bar
+   sets them (base-nav.css), toward the open foot of the tab */
+.navbar a,
+.account-button {
+  top: calc(0.1rem + 1px);
+}
+
+/* ==========================================================================
+ Cards: the lighter ground inside the line
+========================================================================== */
+
+.card {
+  border: 1px solid var(--paper-line);
+}
+
+/* On a phone the cards run edge to edge on a page of their own colour
+   (base-app.css), so there is no edge to rule */
+@media (max-width: 991.98px) {
+  :root {
+    --background-nav: var(--paper-nav-phone);
+  }
+
+  body:not([data-page="home"]) .card {
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* ==========================================================================
+ Links: a name in a table or a list is a link, in the green, and a step
+ deeper under the pointer
+========================================================================== */
+
+.table td a:not(.btn),
+.list-group-item a,
+.card .list-group a,
+.notes-list .note-title-link {
+  color: var(--link);
+}
+
+.table td a:not(.btn):hover,
+.list-group-item a:hover,
+.notes-list .note-title-link:hover {
+  color: var(--link-hover);
+}
+
+/* A folder is a place to go, not a name in a list: in the ink, as the
+   bar's pages are, and the open one in the strong ink */
+.folder-item .folder-link {
+  color: var(--paper-ink);
+}
+
+.folder-item .folder-link:hover {
+  color: var(--link);
+}
+
+.folder-item.active-item .folder-link {
+  color: var(--selected-color);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+ Tables and lists: a head in the muted ink over the full line, the rows
+ under it ruled in the soft one, and a breath of the accent under the
+ pointer
+========================================================================== */
+
+.table th {
+  border-bottom-color: var(--paper-line);
+  border-top: 0;
+}
+
+.table th button,
+.table th .btn-sort {
+  font: inherit;
+}
+
+.table td,
+.list-group-item,
+.list-group-item:first-child {
+  border-color: var(--paper-line-soft);
+}
+
+/* What is chosen keeps its own line round it */
+.list-group-item.active-item {
+  border-color: var(--selected-border);
+}
+
+@media (hover: hover) {
+  .table tbody tr:hover td {
+    background: var(--paper-hover);
+  }
+}
+
+/* A column that can be sorted but isn't says so quietly: its mark faded
+   well back from the head's words, coming up to the muted ink when the
+   pointer is over the head */
+.btn-sort:not(.active) {
+  color: color-mix(in oklch, var(--paper-muted-light) 55%, transparent);
+}
+
+th:has(.btn-sort):hover .btn-sort:not(.active) {
+  color: var(--paper-muted);
+}
+
+/* The column the table is sorted by: a round chip, so it is seen at a
+   glance without outshouting the page. Taken back by its margins, so
+   the head keeps its height. */
+.btn-sort.active {
+  align-items: center;
+  background: var(--paper-chip);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--paper-chip-line);
+  color: var(--paper-accent-deep);
+  display: inline-flex;
+  height: 1.25rem;
+  justify-content: center;
+  margin: -0.25rem 0 -0.25rem 0.25rem;
+  padding: 0;
+  vertical-align: middle;
+  width: 1.25rem;
+}
+
+th:has(.btn-sort.active):hover .btn-sort.active {
+  box-shadow: inset 0 0 0 1px var(--paper-accent-deep);
+}
+
+/* ==========================================================================
+ Buttons: the card's colour inside the line. The one that finishes the
+ job is filled with the accent; the one that destroys is worded in red.
+========================================================================== */
+
+.btn-primary,
+.btn-primary:focus,
+.btn-success,
+.btn-success:focus {
+  background: var(--paper-accent);
+  border-color: var(--paper-accent);
+  color: var(--paper-accent-ink);
+  font-weight: 500;
+}
+
+.btn-primary:hover,
+.btn-success:hover {
+  background: var(--paper-accent-mid);
+  border-color: var(--paper-accent-mid);
+  color: var(--paper-accent-ink);
+}
+
+/* Delete: worded and outlined in the brick red */
+.btn-danger {
+  background: var(--paper-card);
+  border-color: var(--paper-delete);
+  color: var(--paper-delete);
+}
+
+.square-button,
+.square-button:hover {
+  color: var(--paper-ink);
+}
+
+.square-button.add-button,
+.folders .card-title .square-button {
+  color: var(--paper-muted);
+}
+
+.square-button.add-button:hover,
+.folders .card-title .square-button:hover {
+  color: var(--paper-accent);
+}
+
+/* A button that is on (a filter in force) is turned inside out by day,
+   the ink for its ground and the page's colour for its words; by night
+   it is drawn in the line and the letter */
+.toggle-active,
+.square-button.toggle-active,
+.toolbar button.toggle-active,
+.toolbar a.toggle-active {
+  background: var(--paper-on);
+  border: 1px solid var(--paper-on-line);
+  color: var(--paper-on-ink);
+  font-weight: 500;
+}
+
+.toggle-active .icon-list-filter {
+  color: inherit;
+}
+
+.bulk-count {
+  background: var(--paper-on);
+  border-color: var(--paper-on-line);
+  color: var(--paper-on-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.pagination-row a {
+  color: var(--paper-ink);
+}
+
+/* ==========================================================================
+ Fields: a hollow in the card. The focus ring takes the border's place,
+ drawn over it, not around it.
+========================================================================== */
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline-offset: -2px;
+}
+
+.filter-input::placeholder,
+input::placeholder,
+textarea::placeholder {
+  color: var(--paper-muted);
+  opacity: 0.7;
+}
+
+/* Tick boxes and radio buttons drawn here, not by the browser: the
+   page's colour inside the line, the accent when ticked */
+input[type="checkbox"],
+input[type="radio"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--paper-bg) center / 0.875rem no-repeat;
+  border: 1px solid var(--paper-line-strong);
+  border-radius: 0.25rem;
+  cursor: pointer;
+  flex: none;
+  height: 1.25rem;
+  margin: 0;
+  padding: 0;
+  vertical-align: -0.25rem;
+  width: 1.25rem;
+}
+
+input[type="radio"] {
+  border-radius: 50%;
+}
+
+input[type="checkbox"]:checked {
+  background-color: var(--paper-accent);
+  background-image: var(--paper-tick);
+  border-color: var(--paper-accent);
+}
+
+input[type="radio"]:checked {
+  background: var(--paper-accent);
+  border-color: var(--paper-accent);
+  box-shadow: inset 0 0 0 0.25rem var(--paper-bg);
+}
+
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  outline-offset: 2px;
+}
+
+/* A switch: a track in the line's colour, the accent when on */
+.switch {
+  background: var(--paper-line);
+  border-color: var(--paper-line);
+}
+
+.switch-knob {
+  background: var(--paper-card);
+  border-color: var(--paper-line-strong);
+}
+
+.switch.is-on .switch-knob {
+  background: var(--paper-accent-ink);
+  border-color: var(--paper-accent-ink);
+}
+
+/* ==========================================================================
+ Menus
+========================================================================== */
+
+.dropdown-menu {
+  border-radius: var(--radius-md);
+  box-shadow: 0 0.25rem 1rem var(--shadow-color);
+}
+
+.dropdown-menu li {
+  border-top-color: var(--paper-line-soft);
+}
+
+.dropdown-menu li:hover,
+.dropdown-item:hover,
+.dropdown-menu li > a:hover,
+.account-dropdown li:hover,
+.account-dropdown .dropdown-item:hover {
+  background: var(--paper-hover);
+}
+
+.dropdown-menu .dropdown-item.active,
+.dropdown-menu .dropdown-item.active:hover,
+.dropdown-menu li.active > a {
+  font-weight: 500;
+}
+
+/* ==========================================================================
+ Dialogs: the page's colour, ruled in the full line, with rounder
+ corners and no rules across it, the heading and the buttons set off by
+ space alone. Its fields are the card's colour, slips of paper on the
+ sheet, so the brightest thing in it is where one writes.
+========================================================================== */
+
+.modal-content,
+.confirm-modal-dialog {
+  --background-light: var(--paper-card);
+
+  background: var(--paper-bg);
+  border-color: var(--paper-line);
+  border-radius: 1rem;
+  box-shadow: 0 0.5rem 2rem var(--shadow-color-heavy);
+}
+
+.modal-header,
+.confirm-modal-header {
+  border-bottom: 0;
+  padding: 1.25rem 1.25rem 0;
+}
+
+.modal-title,
+.confirm-modal-title {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.modal-body,
+.confirm-modal-content {
+  padding: 1.25rem;
+}
+
+.modal-footer,
+.confirm-modal-actions {
+  border-top: 0;
+  padding: 0.25rem 1.25rem 1.25rem;
+}
+
+.modal-header button:hover,
+.confirm-modal-close:hover {
+  background: var(--paper-card);
+}
+
+.reminders,
+.guests {
+  border-top-color: var(--paper-line-soft);
+}
+
+/* ==========================================================================
+ Lists: the name that a row is about is in the ink at the common weight,
+ and what stands beside it is quieter
+========================================================================== */
+
+.tasks-col-title a.text-completed {
+  color: var(--paper-quiet);
+}
+
+.tasks-table .tasks-col-due,
+.tasks-table .tasks-col-due a {
+  font-variant-numeric: tabular-nums;
+}
+
+.task-date-link,
+.table td.created,
+.table td.updated {
+  color: var(--paper-muted);
+}
+
+/* Priority flags: the high ones in the brick red, the low ones in the
+   warm ink's steps */
+tr.priority-highest .btn-priority,
+i.priority-highest,
+tr.priority-high .btn-priority,
+i.priority-high {
+  color: var(--paper-delete);
+}
+
+tr.priority-low .btn-priority,
+i.priority-low {
+  color: var(--paper-muted-light);
+}
+
+tr.priority-lowest .btn-priority,
+i.priority-lowest {
+  color: var(--paper-muted);
+}
+
+/* ==========================================================================
+ Home
+========================================================================== */
+
+/* On the page itself, not in a card, a field is the card's colour */
+.search-input,
+.search-engine-btn,
+.weather-indicator {
+  background: var(--paper-card);
+}
+
+/* A folder of favorites is headed in the muted ink, and its links are
+   in the ink until the pointer is on them */
+.folder-name {
+  color: var(--paper-muted);
+  font-weight: 500;
+}
+
+.folder-name:hover {
+  color: var(--paper-accent);
+}
+
+.folder .card-title {
+  margin-bottom: 0.5rem;
+}
+
+.home-link {
+  color: var(--paper-ink);
+}
+
+.home-link:hover {
+  color: var(--paper-accent);
+  text-decoration: none;
+}
+
+/* ==========================================================================
+ Calendar: the weekdays in the muted ink, and today a disc of the accent
+========================================================================== */
+
+.fc .fc-toolbar-title {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.fc .fc-col-header-cell-cushion {
+  color: var(--paper-muted);
+  font-weight: 500;
+}
+
+.fc .fc-day-today .fc-daygrid-day-number {
+  background-color: var(--paper-accent);
+  box-shadow: none;
+  color: var(--paper-accent-ink);
+}
+
+/* The chosen span, drawn as a button that is on */
+.fc .fc-button-primary:not(:disabled).fc-button-active {
+  background: var(--paper-on);
+  border-color: var(--paper-on-line);
+  color: var(--paper-on-ink);
+}
+
+/* By night an all-day chip is not filled: its colour is a rail at its
+   left (by day it is the chip's own line). The words on a chip are
+   at the 500 weight, as everything that leads is. */
+.fc-event.fc-daygrid-block-event:not(.fc-event-task) {
+  border-left: var(--paper-rail, 1px solid var(--allday-border)) !important;
+}
+
+.fc-event.fc-event-holiday.fc-daygrid-block-event {
+  border-left: var(--paper-rail-holiday, 1px solid var(--allday-border)) !important;
+}
+
+/* ==========================================================================
+ Settings: the sections are a card of their own beside the page's cards,
+ in place of a rail joined to one large body, and the open one is a pill
+ as the open folder is
+========================================================================== */
+
+@media (min-width: 992px) {
+  .section:has(> .section-nav) {
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .section-nav {
+    background: var(--paper-card);
+    border: 1px solid var(--paper-line);
+    border-radius: var(--radius-lg);
+    flex-basis: 12rem;
+  }
+
+  .section-nav ul {
+    margin: 0.75rem;
+  }
+
+  .section-nav a {
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    margin-right: 0;
+  }
+
+  .section-nav a:hover {
+    background: var(--paper-hover);
+  }
+
+  .section-nav .active a {
+    background: var(--paper-selected);
+    border-color: var(--paper-selected-line);
+    font-weight: 500;
+  }
+
+  .section-nav .active a::before,
+  .section-nav .active a::after {
+    content: none;
+  }
+
+  .section-body {
+    background: none;
+    border-radius: 0;
+    padding: 0;
+  }
+}
+
+.section-body .table-container {
+  border-color: var(--paper-line);
+}
+
+/* ==========================================================================
+ Phone
+========================================================================== */
+
+@media (max-width: 991.98px) {
+  /* A drawer casts its shadow only while it is open; shut, it stands
+     just off the screen, and its shadow fell along the screen's edge */
+  .nav-drawer:not(.drawer-open),
+  [data-drawer]:not(.drawer-open) {
+    box-shadow: none;
+  }
+
+  /* In the bar at the foot of the task list a filter that is on is its
+     icon in the accent on the selected wash, not a filled button */
+  .tasks-tools .square-button.toggle-active {
+    color: var(--paper-accent);
+  }
+
+  /* In the menu the open page is the selected wash, its name in the
+     semibold */
+  .nav-drawer .active a {
+    font-weight: 500;
+  }
+}

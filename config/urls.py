@@ -481,11 +481,6 @@ urlpatterns = [
     ),
     path("settings/theme/scheme", settings.theme_scheme, name="settings-theme-scheme"),
     path(
-        "settings/theme/contrast",
-        settings.theme_contrast,
-        name="settings-theme-contrast",
-    ),
-    path(
         "settings/search-engine", settings.search_engine, name="settings-search-engine"
     ),
     path(

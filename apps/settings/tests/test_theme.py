@@ -32,41 +32,35 @@ def test_matcha_lavender_builds_on_matcha(client):
     assert 'class="atmos"' in html
 
 
-def test_matcha_paper_builds_on_matcha(client):
-    html = page_for(client, "matcha-paper")
-    matcha = html.index("css/theme-matcha.css")
-    paper = html.index("css/theme-matcha-paper.css")
-    assert matcha < paper
-    assert "Matcha Paper" in html
-    assert "atmosphere.css" not in html
-
-
-def test_matcha_paper_sage_builds_on_matcha_paper(client):
-    client.post(reverse("settings-theme"), {"theme": "matcha-paper"})
-    client.post(reverse("settings-theme-atmosphere"), {"atmosphere": "on"})
-    assert client.session["theme"] == "matcha-paper-sage"
-    html = client.get(reverse("settings")).content.decode()
-    paper = html.index("css/theme-matcha-paper.css")
-    atmosphere = html.index("css/atmosphere.css")
-    sage = html.index("css/theme-matcha-paper-sage.css")
-    assert paper < atmosphere < sage
-    assert 'class="atmos"' in html and 'aria-checked="true"' in html
-    assert "Matcha Paper Sage" not in html
-
-
 def test_matcha_mist_is_now_matcha_lavender(client):
     html = page_for(client, "matcha-mist", atmosphere="on")
     assert "css/theme-matcha-lavender.css" in html
     assert "css/theme-matcha-mist.css" not in html
 
 
-def test_matcha_paper_sun_is_now_matcha_paper_sage(client):
+def test_genmaicha_is_now_paper(client):
     session = client.session
-    session["theme"] = "matcha-paper-sun"
+    session["theme"] = "genmaicha"
     session.save()
     html = client.get(reverse("settings")).content.decode()
-    assert "css/theme-matcha-paper-sage.css" in html
-    assert "css/theme-matcha-paper-sun.css" not in html
+    assert "css/theme-paper.css" in html
+    assert "css/theme-genmaicha.css" not in html
+
+
+@pytest.mark.parametrize(
+    "old", ["matcha-paper", "matcha-paper-sage", "matcha-paper-sun"]
+)
+def test_matcha_paper_is_gone_and_its_devices_are_on_paper(client, old):
+    """A device still holding Matcha Paper, with the atmosphere or
+    without, is shown Paper, which has none"""
+    session = client.session
+    session["theme"] = old
+    session.save()
+    html = client.get(reverse("settings")).content.decode()
+    assert "css/theme-paper.css" in html
+    assert "css/theme-matcha-paper" not in html
+    assert "atmosphere.css" not in html
+    assert "Matcha Paper" not in html
 
 
 def test_hojicha_steam_builds_on_hojicha(client):
@@ -152,22 +146,22 @@ def test_a_theme_that_isnt_one_is_ignored(client, user):
     assert client.get(reverse("settings")).status_code == 200
 
 
-def test_genmaicha_stands_alone(client):
-    """Genmaicha is laid over Matcha, has no atmosphere, and offers none"""
-    html = page_for(client, "genmaicha", atmosphere="on")
-    assert client.session["theme"] == "genmaicha"
+def test_paper_stands_alone(client):
+    """Paper is laid over Matcha, has no atmosphere, and offers none"""
+    html = page_for(client, "paper", atmosphere="on")
+    assert client.session["theme"] == "paper"
     matcha = html.index("css/theme-matcha.css")
-    genmaicha = html.index("css/theme-genmaicha.css")
-    assert matcha < genmaicha
+    paper = html.index("css/theme-paper.css")
+    assert matcha < paper
     assert "atmosphere.css" not in html
     assert 'class="atmos"' not in html
     assert 'aria-label="Atmosphere"' not in html
 
 
-def test_genmaicha_can_be_held_to_light_or_dark(client):
-    """Genmaicha adapts to the device until it is held to a side; the
+def test_paper_can_be_held_to_light_or_dark(client):
+    """Paper adapts to the device until it is held to a side; the
     page then says which, and letting it adapt takes that back"""
-    html = page_for(client, "genmaicha")
+    html = page_for(client, "paper")
     assert "data-scheme" not in html
     assert 'aria-label="Light or dark"' in html
 
@@ -182,43 +176,22 @@ def test_genmaicha_can_be_held_to_light_or_dark(client):
     assert "data-scheme" not in client.get(reverse("settings")).content.decode()
 
 
-def test_only_genmaicha_is_held_to_a_side(client):
-    """A side chosen under Genmaicha is not carried to another theme,
+def test_only_paper_is_held_to_a_side(client):
+    """A side chosen under Paper is not carried to another theme,
     which neither marks the page nor offers the choice"""
-    page_for(client, "genmaicha")
+    page_for(client, "paper")
     client.post(reverse("settings-theme-scheme"), {"scheme": "dark"})
     html = page_for(client, "matcha")
     assert "data-scheme" not in html
     assert 'aria-label="Light or dark"' not in html
 
 
-def test_genmaichas_contrast_can_be_turned_up_or_down(client):
-    """Genmaicha is at the medium contrast until it is turned up or down;
-    the page then says which, and anything else puts it back"""
-    html = page_for(client, "genmaicha")
-    assert "data-contrast" not in html
-    assert 'aria-label="Contrast"' in html
-
-    client.post(reverse("settings-theme-contrast"), {"contrast": "low"})
-    assert 'data-contrast="low"' in client.get(reverse("settings")).content.decode()
-
-    client.post(reverse("settings-theme-contrast"), {"contrast": "high"})
-    html = client.get(reverse("settings")).content.decode()
-    assert 'data-contrast="high"' in html
-
-    client.post(reverse("settings-theme-contrast"), {"contrast": "original"})
-    html = client.get(reverse("settings")).content.decode()
-    assert 'data-contrast="original"' in html
-
-    client.post(reverse("settings-theme-contrast"), {"contrast": "medium"})
-    assert "data-contrast" not in client.get(reverse("settings")).content.decode()
-
-
-def test_only_genmaicha_has_a_contrast(client):
-    """A contrast chosen under Genmaicha is not carried to another theme,
-    which neither marks the page nor offers the choice"""
-    page_for(client, "genmaicha")
-    client.post(reverse("settings-theme-contrast"), {"contrast": "low"})
-    html = page_for(client, "matcha")
+def test_paper_has_no_contrast_to_set(client):
+    """The contrast that could be turned up or down is gone: the page
+    neither offers it nor is marked with one a device still holds"""
+    session = client.session
+    session["theme_contrast"] = "low"
+    session.save()
+    html = page_for(client, "paper")
     assert "data-contrast" not in html
     assert 'aria-label="Contrast"' not in html

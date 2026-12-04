@@ -1,10 +1,9 @@
 {% load static %}
 {% load cache_buster %}
 <!DOCTYPE html>
-{# Genmaicha held to light or dark on this device, and its contrast turned up or down (theme-genmaicha.css) #}
+{# Paper held to light or dark on this device (theme-paper.css) #}
 <html lang="en"
-      {% if theme_scheme %}data-scheme="{{ theme_scheme }}"{% endif %}
-      {% if theme_contrast %}data-contrast="{{ theme_contrast }}"{% endif %}>
+      {% if theme_scheme %}data-scheme="{{ theme_scheme }}"{% endif %}>
     <head>
         <meta charset="UTF-8">
         <meta name="description" content="Personal home management app">
