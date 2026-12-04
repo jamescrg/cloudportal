@@ -26,6 +26,31 @@ def test_the_manifest_installs_the_whole_site_as_a_window_of_its_own():
     assert manifest["short_name"] == manifest["name"]
 
 
+def test_the_manifest_takes_the_colours_the_page_names():
+    """The page leaves its bar and its ground, as the theme and the device
+    show them, in cookies, or names them in the address; anything that
+    is not a colour is not taken"""
+    plain = json.loads(Client().get("/manifest.webmanifest").content)
+    assert plain["theme_color"] == plain["background_color"] == "#f5f5f4"
+
+    named = Client().get("/manifest.webmanifest?bar=%231c1a18&ground=%23201E1B")
+    manifest = json.loads(named.content)
+    assert manifest["theme_color"] == "#1c1a18"
+    assert manifest["background_color"] == "#201e1b"
+    assert manifest["id"] == "/" and manifest["start_url"] == "/"
+
+    remembered = Client()
+    remembered.cookies["app-bar"] = "%231c1a18"
+    remembered.cookies["app-ground"] = "%23292623"
+    manifest = json.loads(remembered.get("/manifest.webmanifest").content)
+    assert manifest["theme_color"] == "#1c1a18"
+    assert manifest["background_color"] == "#292623"
+
+    odd = Client().get('/manifest.webmanifest?bar=red&ground=%23fff"},{')
+    manifest = json.loads(odd.content)
+    assert manifest["theme_color"] == manifest["background_color"] == "#f5f5f4"
+
+
 def test_the_manifests_icons_are_files_that_exist():
     manifest = json.loads(Client().get("/manifest.webmanifest").content)
     sizes = {(icon["sizes"], icon["purpose"]) for icon in manifest["icons"]}

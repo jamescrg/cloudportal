@@ -11,8 +11,8 @@
         <title>&nbsp;{{ page|capfirst }}</title>
         {% comment %}
         The favicon is the SVG; iOS Safari takes only a PNG for bookmarks
-        and the home screen, and paints a transparent one on black, so the
-        touch icon is the same cloud on a light tile
+        and the home screen, so the touch icon is the same cloud in its
+        dark colours on a dark tile, as the installed app's icons are
         {% endcomment %}
         {% if env == "dev" %}
             <link rel="icon"

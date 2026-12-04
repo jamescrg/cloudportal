@@ -54,15 +54,20 @@
     true,
   );
 
-  // Any CSS colour as #rrggbb, by painting it: a theme's colours are
-  // oklch and mixes, which not every browser reads in a theme-color
-  function hex(colour) {
+  // The colour a point of the page shows, as #rrggbb, from the grounds
+  // of the things given, back to front: painted one over another, since
+  // a theme's colours are oklch and mixes, which not every browser reads
+  // in a theme-color, and some are let through to what is behind them.
+  // Nothing when they do not add up to a solid colour.
+  function painted(elements) {
     var canvas = document.createElement("canvas");
     canvas.width = canvas.height = 1;
-    var context = canvas.getContext("2d");
+    var context = canvas.getContext("2d", { willReadFrequently: true });
     if (!context) return null;
-    context.fillStyle = colour;
-    context.fillRect(0, 0, 1, 1);
+    for (var i = elements.length - 1; i >= 0; i--) {
+      context.fillStyle = getComputedStyle(elements[i]).backgroundColor;
+      context.fillRect(0, 0, 1, 1);
+    }
     var pixel = context.getImageData(0, 0, 1, 1).data;
     if (pixel[3] < 255) return null;
     return (
@@ -75,29 +80,53 @@
     );
   }
 
-  // The ground of what lies across the top of the page: the topmost
-  // thing there that is painted solid. Everything under the point is
-  // asked, front to back, not one thing and its parents: the phone's bar
-  // lies behind its own buttons, as their neighbour, not around them.
+  // What lies across the top of the page: everything under a point there,
+  // front to back, not one thing and its parents, since the phone's bar
+  // lies behind its own buttons as their neighbour, not around them
   function topColour() {
-    var stack = document.elementsFromPoint(window.innerWidth / 2, 1);
-    for (var i = 0; i < stack.length; i++) {
-      var colour = hex(getComputedStyle(stack[i]).backgroundColor);
-      if (colour) return colour;
-    }
-    return null;
+    return painted(document.elementsFromPoint(window.innerWidth / 2, 1));
+  }
+
+  // The page's own ground
+  function groundColour() {
+    return painted([document.body, document.documentElement]);
+  }
+
+  // The bar of the window while a page is open is the theme-color, where
+  // the browser reads one. The rest is the manifest's to say, and in
+  // Firefox all of it is: the bar across the top is its theme_color and
+  // the strip the system's buttons stand on its background_color, as is
+  // the splash screen's ground everywhere. The manifest cannot see the
+  // theme or whether the device is in the dark, so the two colours as
+  // they are here are left in cookies, which go with the request for the
+  // manifest, and it answers with them (webapp.py). A browser reads the
+  // manifest again as the installed app is used, so the app follows a
+  // change of theme, a visit behind.
+  function remember(name, colour) {
+    var entry = name + "=" + encodeURIComponent(colour);
+    if (document.cookie.split("; ").indexOf(entry) !== -1) return;
+    document.cookie = entry + "; path=/; max-age=31536000; SameSite=Lax; Secure";
   }
 
   function paintBar() {
-    var colour = topColour();
-    if (!colour) return;
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.name = "theme-color";
-      document.head.appendChild(meta);
+    var bar = topColour();
+    var ground = groundColour();
+    if (bar) {
+      var metas = document.querySelectorAll('meta[name="theme-color"]');
+      var meta = metas[0];
+      for (var i = 1; i < metas.length; i++) metas[i].remove();
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.name = "theme-color";
+        document.head.appendChild(meta);
+      }
+      meta.removeAttribute("media");
+      meta.content = bar;
     }
-    meta.content = colour;
+    if (bar && ground) {
+      remember("app-bar", bar);
+      remember("app-ground", ground);
+    }
   }
 
   var waiting;
@@ -106,6 +135,8 @@
     waiting = setTimeout(paintBar, 150);
   }
 
+  // As soon as the page is laid out, and again when everything is in
+  document.addEventListener("DOMContentLoaded", paintBar);
   window.addEventListener("load", paintBar);
   window.addEventListener("resize", paintBarSoon);
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintBarSoon);

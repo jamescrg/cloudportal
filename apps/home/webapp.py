@@ -6,6 +6,9 @@ All three are public. A browser fetches them before anyone has signed in,
 and nothing in them is anyone's: the worker keeps static files and the
 offline page only, never a page of the signed-in site."""
 
+import re
+from urllib.parse import unquote
+
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
@@ -25,9 +28,21 @@ SHORTCUTS = [
 # (SITE_NAME) is its address, which is no name for an app
 APP_NAME = "CloudPortal"
 
-# The splash screen's ground, and the bar's colour until a page has
-# loaded and set its own from the theme (static/js/web-app.js)
+# The bar's colour and the page's ground, where the page has not yet said
+# what they are. The theme and the device's light or dark are not to be
+# seen from here, so the page leaves the two colours as it shows them in
+# cookies (static/js/web-app.js), which come with the request for the
+# manifest; they can be named in the address too.
 BACKGROUND = "#f5f5f4"
+COLOUR = re.compile(r"#[0-9a-f]{6}")
+
+
+def _colour(request, name):
+    for given in (request.GET.get(name), request.COOKIES.get(f"app-{name}")):
+        value = unquote(given or "").lower()
+        if COLOUR.fullmatch(value):
+            return value
+    return BACKGROUND
 
 
 def _icon(colour, name, purpose="any"):
@@ -56,8 +71,8 @@ def manifest(request):
             "start_url": "/",
             "scope": "/",
             "display": "standalone",
-            "background_color": BACKGROUND,
-            "theme_color": BACKGROUND,
+            "background_color": _colour(request, "ground"),
+            "theme_color": _colour(request, "bar"),
             "icons": [
                 _icon(colour, "192"),
                 _icon(colour, "512"),
