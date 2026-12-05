@@ -53,9 +53,12 @@ td.tasks-col-checkbox a:hover {
   white-space: normal;
 }
 
+/* The priority column is headed by a flag with its sort button beside
+   it, and each row's priority stands under the flag */
 .tasks-table .tasks-col-priority {
-  text-align: center;
-  width: 3rem;
+  text-align: left;
+  white-space: nowrap;
+  width: 5rem;
 }
 
 /* The folder column (the home page's scheduled tasks): as narrow as its
@@ -196,12 +199,12 @@ td.tasks-col-checkbox a:hover {
   border: none;
   color: var(--color-muted);
   cursor: pointer;
-  /* a block, so the button is its icon's height and no taller, centred
-     in its cell as the head's flag is */
+  /* a block, so the button is its icon's height and no taller, at the
+     cell's left, under the head's flag */
   display: block;
   font: inherit;
   font-size: 1.1rem;
-  margin: 0 auto;
+  margin: 0;
   padding: 0;
 }
 

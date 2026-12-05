@@ -199,6 +199,16 @@
   margin-bottom: 0;
 }
 
+/* By the desk a section is padded above and below as a row of the lists
+   beside it is (base-app.css); a phone keeps the taller one */
+@media (width >= 769px) {
+  .contact-card,
+  .contact-notes {
+    padding-bottom: 0.75rem;
+    padding-top: 0.75rem;
+  }
+}
+
 /* Mobile: buttons wrap on top */
 @media (width <= 768px) {
   .contact-card-content-with-copy {

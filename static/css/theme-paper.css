@@ -565,9 +565,9 @@ th,
  pointer
 ========================================================================== */
 
-/* ruled above in the soft line, as the first row of a list is */
+/* ruled above and below in the soft line, as a row is */
 .table th {
-  border-bottom-color: var(--paper-line);
+  border-bottom-color: var(--paper-line-soft);
   border-top: 1px solid var(--paper-line-soft);
 }
 
@@ -607,7 +607,7 @@ th,
    the name alone says it. The rows keep their words where they were. */
 .card.folders,
 .card.contacts:has(> .list-group:last-child) {
-  padding-bottom: 0;
+  padding-bottom: 0.5rem;
 }
 
 .card.folders .list-group,
@@ -666,7 +666,7 @@ th,
   }
 
   .card:is(.tasks, .notes, .favorites):has(.table-container:last-child) {
-    padding-bottom: 0;
+    padding-bottom: 0.5rem;
   }
 
   .card:is(.tasks, .notes, .favorites) .table-container:last-child {
@@ -683,7 +683,7 @@ th,
    card's foot */
 @media (min-width: 992px) {
   .card.contact {
-    padding-bottom: 0;
+    padding-bottom: 0.5rem;
   }
 
   .card.contact .contact-tab-content {
@@ -761,6 +761,13 @@ th,
   color: color-mix(in oklch, var(--paper-muted-light) 55%, transparent);
 }
 
+/* The button stands off the head's word by half a rem, as Kosmos's
+   does, with no padding of its own */
+.btn-sort {
+  margin-left: 0.5rem;
+  padding: 0;
+}
+
 th:has(.btn-sort):hover .btn-sort:not(.active) {
   color: var(--paper-muted);
 }
@@ -777,7 +784,7 @@ th:has(.btn-sort):hover .btn-sort:not(.active) {
   display: inline-flex;
   height: 1.25rem;
   justify-content: center;
-  margin: -0.25rem 0 -0.25rem 0.25rem;
+  margin: -0.25rem 0 -0.25rem 0.5rem;
   padding: 0;
   vertical-align: middle;
   width: 1.25rem;

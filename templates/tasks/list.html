@@ -115,10 +115,14 @@
                 </button>
             </th>
             <th class="tasks-col-priority">
+                {# The flag is the column's name, as Task and Due are theirs; the button beside it sorts as theirs do #}
+                <i class="icon-flag" title="Priority" aria-label="Priority"></i>
                 <button class="btn-sort {% if 'priority' in current_sort %}active{% endif %}"
+                        title="Sort by priority"
+                        aria-label="Sort by priority"
                         hx-get="{% url 'tasks-order-by' 'priority' %}"
                         hx-target="#tasks-container">
-                    <i class="icon-flag"></i>
+                    <i class="icon-chevrons-up-down"></i>
                 </button>
             </th>
         </tr>

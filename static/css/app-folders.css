@@ -116,13 +116,12 @@
   padding: 0;
 }
 
-/* The list is scanned for a name, not read row by row, so its rows sit
-   a step denser than the tables' beside it */
+/* A folder's row is padded as a table's row beside it is (base-app.css) */
 .folder-row {
   display: flex;
   align-items: center;
   width: 100%;
-  padding: 0.5rem;
+  padding: 0.75rem 0.5rem;
 }
 
 @media (max-width: 991.98px) {
