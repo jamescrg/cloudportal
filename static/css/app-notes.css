@@ -392,10 +392,15 @@
   width: 2.5rem;
 }
 
+/* The box's line is the name's (1.5rem), as the tasks' circle's is: the
+   icon is larger than the text and, left to its own line box, made the
+   row taller than the lists' beside it */
 .select-col i {
   color: var(--color-faint);
   cursor: pointer;
+  display: block;
   font-size: 1.15rem;
+  line-height: 1.5rem;
 }
 
 .select-col i:hover {

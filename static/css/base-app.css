@@ -208,12 +208,13 @@ strong{
   width: 100%;
 }
 
-/* A row, and the head with it, has a little more air above and below
-   its text than beside it, and is an easy tap on a phone */
+/* A row, and the head with it, is padded alike all round, as a folder's
+   row and a contact's are, so every list on a page keeps one measure; on
+   a phone they all stand taller (below), an easy tap */
 .table th,
 .table td {
   border-bottom: solid 1px var(--border-medium);
-  padding: 0.75rem 0.5rem;
+  padding: 0.5rem;
   text-align: left;
   vertical-align: top;
 }
@@ -308,7 +309,7 @@ li {
   background: none;
   border-bottom: solid 1px var(--border-medium);
   color: inherit;
-  padding: 0.75rem 0 0.75rem 0.5rem;
+  padding: 0.5rem 0 0.5rem 0.5rem;
 }
 
 .list-group-item:first-child {

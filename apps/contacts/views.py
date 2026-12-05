@@ -45,6 +45,9 @@ def _get_contacts_context(request):
 
     return {
         "page": "contacts",
+        # for the folder list, which the answer to choosing a folder
+        # draws again beside the contacts
+        "folders": get_folders_for_page(request, "contacts"),
         "contacts": pagination.get_object_list(),
         "selected_contact": selected_contact,
         "selected_folder": selected_folder,

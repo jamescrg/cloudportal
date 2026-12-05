@@ -83,7 +83,7 @@
   --favicon-tint: grayscale(1) sepia(1) hue-rotate(92deg) saturate(1.3) brightness(0.82);
   --background-body: var(--paper-bg);
   --background-nav: var(--paper-card);
-  --color-nav: var(--paper-muted);
+  --color-nav: var(--paper-ink);
 
   /* Typography */
   --color-primary: var(--paper-ink);
@@ -552,17 +552,9 @@ th,
   color: var(--color-muted);
 }
 
-/* A folder is a place to go, not a name in a list: in the ink, as the
-   bar's pages are, and the open one in the strong ink */
-.folder-item .folder-link {
-  color: var(--paper-ink);
-}
-
-.folder-item .folder-link:hover {
-  color: var(--link);
-}
-
-.folder-item.active-item .folder-link {
+/* A folder's name is in the green with the other names, as Kosmos has
+   its folders; the open one is in the strong ink, in its pill */
+.card .list-group .folder-item.active-item .folder-link {
   color: var(--selected-color);
   font-weight: 500;
 }
@@ -573,9 +565,10 @@ th,
  pointer
 ========================================================================== */
 
+/* ruled above in the soft line, as the first row of a list is */
 .table th {
   border-bottom-color: var(--paper-line);
-  border-top: 0;
+  border-top: 1px solid var(--paper-line-soft);
 }
 
 .table th button,
@@ -603,6 +596,156 @@ th,
 /* What is chosen keeps its own line round it */
 .list-group-item.active-item {
   border-color: var(--selected-border);
+}
+
+/* The folders' list and the contacts' run from edge to edge of their
+   cards, as Kosmos has them: the rules reach the card's sides, the last
+   row ends at the card's foot with no rule under it and no gap, and what
+   is chosen is a band of the selected wash across the card, its name in
+   the strong ink, ruled in the rows' own soft line and no darker, where
+   it was a pill in a line of its own; at night, where there is no wash,
+   the name alone says it. The rows keep their words where they were. */
+.card.folders,
+.card.contacts:has(> .list-group:last-child) {
+  padding-bottom: 0;
+}
+
+.card.folders .list-group,
+.card.contacts > .list-group {
+  margin-left: -1rem;
+  margin-right: -1rem;
+}
+
+.card.folders .folder-row {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.card.contacts > .list-group > .list-group-item {
+  padding-left: 1.5rem;
+  padding-right: 1rem;
+}
+
+.card.folders .list-group-item.active-item,
+.card.contacts > .list-group > .list-group-item.active-item {
+  border: 0;
+  border-bottom: 1px solid var(--paper-line-soft);
+  border-radius: 0;
+  margin: 0;
+}
+
+.card.folders .list-group-item.active-item:first-child,
+.card.contacts > .list-group > .list-group-item.active-item:first-child {
+  border-top: 1px solid var(--paper-line-soft);
+}
+
+.card.contacts > .list-group > .list-group-item.active-item a {
+  color: var(--selected-color);
+  font-weight: 500;
+}
+
+/* The tables of tasks, notes and favorites run from edge to edge of
+   their cards in the same way, where the cards stand apart (a phone's
+   are the screen's width already): the rules reach the card's sides, the
+   first and last cells keeping their words where they were, and where
+   the table is the last thing in its card the last row ends at the
+   card's foot, with no rule under it and no gap */
+@media (min-width: 992px) {
+  .card:is(.tasks, .notes, .favorites) .table-container {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    max-width: none;
+  }
+
+  .card:is(.tasks, .notes, .favorites) .table tr > :first-child {
+    padding-left: 1.5rem;
+  }
+
+  .card:is(.tasks, .notes, .favorites) .table tr > :last-child {
+    padding-right: 1.5rem;
+  }
+
+  .card:is(.tasks, .notes, .favorites):has(.table-container:last-child) {
+    padding-bottom: 0;
+  }
+
+  .card:is(.tasks, .notes, .favorites) .table-container:last-child {
+    border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px);
+  }
+
+  .card:is(.tasks, .notes, .favorites) .table-container:last-child tr:last-child > * {
+    border-bottom: 0;
+  }
+}
+
+/* and the contact's panel, whose sections are rows too: ruled from side
+   to side of the card in the rows' soft line, the last one ending at the
+   card's foot */
+@media (min-width: 992px) {
+  .card.contact {
+    padding-bottom: 0;
+  }
+
+  .card.contact .contact-tab-content {
+    border-top-color: var(--paper-line-soft);
+    margin-left: -1rem;
+    margin-right: -1rem;
+  }
+
+  .card.contact .contact-card,
+  .card.contact .contact-notes {
+    border-bottom-color: var(--paper-line-soft);
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .card.contact .contact-tab-content > :last-child {
+    border-bottom: 0;
+  }
+}
+
+/* The heads of the folders' card and the contacts' are short, as Kosmos
+   has them: half the card's padding above and below a row no taller than
+   its button. The contact's own is roomier, three quarters above and
+   below, and its name a step larger: it is what the page is about, and
+   the lists' names stand under it. */
+@media (min-width: 992px) {
+  .card:is(.folders, .contacts) {
+    padding-top: 0.5rem;
+  }
+
+  .card:is(.folders, .contacts) > .card-title {
+    margin-bottom: 0.5rem;
+    min-height: 2rem;
+  }
+
+  .card.contact {
+    padding-top: 0.75rem;
+  }
+
+  .card.contact > .card-title {
+    margin-bottom: 0.75rem;
+  }
+
+  .card.contact > .card-title h1 {
+    font-size: 1.25rem;
+  }
+
+  .card:is(.folders, .contacts) > .card-title .square-button {
+    height: 2rem;
+    padding-bottom: 0;
+    padding-top: 0;
+  }
+
+  .card.contact .contact-tab-content {
+    margin-top: 0;
+  }
+}
+
+.card.folders .list-group-item:last-child,
+.card.contacts > .list-group:last-child > .list-group-item:last-child {
+  border-bottom: 0;
+  border-radius: 0 0 calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px);
 }
 
 @media (hover: hover) {
@@ -950,9 +1093,16 @@ i.priority-lowest {
   font-weight: 500;
 }
 
+/* The days' names over the grid are in the ink, as Kosmos has them:
+   they head the days, which are in the ink too */
 .fc .fc-col-header-cell-cushion {
-  color: var(--paper-muted);
+  color: var(--paper-ink);
   font-weight: 500;
+}
+
+/* and the grid is ruled in the soft line, as rows are */
+.fc {
+  --fc-border-color: var(--paper-line-soft);
 }
 
 .fc .fc-day-today .fc-daygrid-day-number {

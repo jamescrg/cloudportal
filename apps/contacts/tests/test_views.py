@@ -34,6 +34,18 @@ def test_select(client, user, folder1, contact):
     assert user.contacts_contact == contact.id
 
 
+def test_choosing_a_folder_keeps_the_folder_list(client, folder1, contact):
+    """The answer to choosing a folder draws the folder list again beside
+    the contacts, and it has the folders in it"""
+    response = client.get(
+        reverse("folder-select-htmx", kwargs={"id": folder1.id, "page": "contacts"})
+    )
+    assert response.status_code == 200
+    html = response.content.decode()
+    assert 'id="folder-tree-container"' in html
+    assert f'id="folder-{folder1.id}"' in html and folder1.name in html
+
+
 def test_form_get(client, contact):
     """The form opens in a dialog, empty to add a contact and filled to
     edit one"""
