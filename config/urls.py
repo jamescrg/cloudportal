@@ -97,10 +97,8 @@ urlpatterns = [
         folders.delete_htmx,
         name="folder-delete-htmx",
     ),
-    # the site as an installed app
-    path("manifest.webmanifest", webapp.manifest, name="web-app-manifest"),
+    # removes the service worker of the installed app the site once was
     path("service-worker.js", webapp.service_worker, name="web-app-worker"),
-    path("offline/", webapp.offline, name="web-app-offline"),
     # home
     path("", home.index, name="home-index"),
     path("home/", home.index, name="home"),

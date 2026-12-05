@@ -9,14 +9,6 @@
 <link rel="apple-touch-icon"
       sizes="180x180"
       href="{% if env == 'dev' %}{% static_v 'images/apple-touch-icon-orange.png' %}{% else %}{% static_v 'images/apple-touch-icon-matcha.png' %}{% endif %}">
-{# The site as an installed app: its manifest (fetched with the session, for a site behind a login gate) and the bar's colour until a page sets its own (web-app.js) #}
-<link rel="manifest"
-      href="{% url 'web-app-manifest' %}"
-      crossorigin="use-credentials">
-<meta name="theme-color" content="#f5f5f4">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title"
-      content="CloudPortal{% if env == 'dev' %} Dev{% endif %}">
 <!-- set viewport for mobile devices -->
 <meta name="viewport" content="width = device-width, initial-scale = 1">
 <!-- CSS reset -->
@@ -47,5 +39,4 @@
 </div>
 <!-- javascript -->
 <script src="{% static_v 'js/main.js' %}"></script>
-<script src="{% static_v 'js/web-app.js' %}"></script>
 <script src="{% static_v 'js/password-reveal.js' %}"></script>
