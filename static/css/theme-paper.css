@@ -510,6 +510,16 @@ th,
   color: var(--link-hover);
 }
 
+/* A task's circle and the calendar that sets its date are links only in
+   the markup: icons to press, in the muted ink of the table's head, not
+   names */
+.tasks-table td.tasks-col-checkbox a,
+.tasks-table td.tasks-col-checkbox a:hover,
+.tasks-table td a.empty-date-icon,
+.tasks-table td a.empty-date-icon:hover {
+  color: var(--paper-muted);
+}
+
 /* A folder is a place to go, not a name in a list: in the ink, as the
    bar's pages are, and the open one in the strong ink */
 .folder-item .folder-link {
