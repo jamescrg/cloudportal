@@ -1,0 +1,157 @@
+{% comment %}
+The Manage folders dialog's list. Each row is a folder: its name renames it
+in place, the house puts it on the home page or takes it off, the people
+open its sharing page, the bin deletes it. Deleting an empty folder asks
+once; a folder that holds things asks where they go (another folder, or
+the Inbox). A folder shared with the user by someone else can only be
+left. The box for a new folder is first, above a list that runs long.
+{% endcomment %}
+<form class="folder-manager-add"
+      hx-post="{% url 'folder-manage-add' page=page %}"
+      hx-target="#folder-manager">
+    <input class="form-control"
+           name="name"
+           value="{{ new_name }}"
+           maxlength="50"
+           placeholder="New folder"
+           aria-label="New folder name"
+           autofocus
+           {% if focus_add %}x-init="$el.focus()"{% endif %}>
+    <button type="submit" class="btn btn-primary">
+        <i class="icon-plus"></i> Add
+    </button>
+</form>
+{% if error %}<p class="folder-manager-error" role="alert">{{ error }}</p>{% endif %}
+<ul class="folder-manager-list">
+    {% for folder in folders %}
+        <li class="folder-manager-row" x-data="{ mode: 'view' }">
+            {% if folder.user == user %}
+                <div class="folder-manager-view" x-show="mode === 'view'">
+                    <button type="button"
+                            class="folder-manager-name"
+                            title="Rename"
+                            @click="mode = 'rename'; $nextTick(() => $refs.name.select())">
+                        <i class="icon-folder"></i>
+                        <span>{{ folder.name }}</span>
+                    </button>
+                    <span class="folder-manager-count">{{ folder.item_count }} {{ noun }}{{ folder.item_count|pluralize }}</span>
+                    {% if can_home %}
+                        <button type="button"
+                                class="btn-icon folder-manager-action{% if folder.home_column %} folder-manager-on{% endif %}"
+                                title="{% if folder.home_column %}Shown on Home: remove{% else %}Add to Home{% endif %}"
+                                aria-label="{% if folder.home_column %}Remove {{ folder.name }} from Home{% else %}Add {{ folder.name }} to Home{% endif %}"
+                                aria-pressed="{% if folder.home_column %}true{% else %}false{% endif %}"
+                                hx-post="{% url 'folder-manage-home' id=folder.id page=page %}"
+                                hx-target="#folder-manager">
+                            <i class="icon-house"></i>
+                        </button>
+                    {% endif %}
+                    {# Sharing is not a Test account's (accounts.middleware) #}
+                    {% if user.role != 'TEST' %}
+                        <a class="btn-icon folder-manager-action{% if folder.editors.all %} folder-manager-on{% endif %}"
+                           href="{% url 'folder-share' id=folder.id page=page %}"
+                           title="{% if folder.editors.all %}Shared with {{ folder.editors.all|length }} user{{ folder.editors.all|length|pluralize }}{% else %}Share{% endif %}"
+                           aria-label="Share {{ folder.name }}">
+                            <i class="icon-users"></i>
+                        </a>
+                    {% endif %}
+                    <button type="button"
+                            class="btn-icon folder-manager-action"
+                            title="Rename"
+                            aria-label="Rename {{ folder.name }}"
+                            @click="mode = 'rename'; $nextTick(() => $refs.name.select())">
+                        <i class="icon-pencil"></i>
+                    </button>
+                    <button type="button"
+                            class="btn-icon folder-manager-action folder-manager-delete-button"
+                            title="Delete"
+                            aria-label="Delete {{ folder.name }}"
+                            @click="mode = 'delete'">
+                        <i class="icon-trash-2"></i>
+                    </button>
+                </div>
+                <form class="folder-manager-rename"
+                      x-show="mode === 'rename'"
+                      x-cloak
+                      hx-post="{% url 'folder-manage-rename' id=folder.id page=page %}"
+                      hx-target="#folder-manager"
+                      @keydown.escape.stop.prevent="mode = 'view'">
+                    <input class="form-control"
+                           name="name"
+                           value="{{ folder.name }}"
+                           maxlength="50"
+                           required
+                           aria-label="Folder name"
+                           x-ref="name">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" @click="mode = 'view'">Cancel</button>
+                </form>
+                <div class="folder-manager-confirm" x-show="mode === 'delete'" x-cloak>
+                    {% if folder.item_count %}
+                        <form hx-post="{% url 'folder-manage-delete' id=folder.id page=page %}"
+                              hx-target="#folder-manager">
+                            <p>
+                                Delete <strong>{{ folder.name }}</strong>? Its {{ folder.item_count }} {{ noun }}{{ folder.item_count|pluralize }} move{{ folder.item_count|pluralize:"s," }} to
+                                <select name="move_to"
+                                        class="form-control folder-manager-move"
+                                        aria-label="Move the {{ noun }}s to">
+                                    <option value="">Inbox</option>
+                                    {% for other in folders %}
+                                        {% if other.id != folder.id and other.user == user %}
+                                            <option value="{{ other.id }}">{{ other.name }}</option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                            </p>
+                            <div class="folder-manager-buttons">
+                                <button type="button" class="btn btn-secondary" @click="mode = 'view'">Cancel</button>
+                                <button type="submit" class="btn btn-danger">Delete Folder</button>
+                            </div>
+                        </form>
+                    {% else %}
+                        <p>
+                            Delete <strong>{{ folder.name }}</strong>? It has no {{ noun }}s.
+                        </p>
+                        <div class="folder-manager-buttons">
+                            <button type="button" class="btn btn-secondary" @click="mode = 'view'">Cancel</button>
+                            <button type="button"
+                                    class="btn btn-danger"
+                                    hx-post="{% url 'folder-manage-delete' id=folder.id page=page %}"
+                                    hx-target="#folder-manager">Delete Folder</button>
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                {# Someone else's, shared with the user: theirs to leave, not to change #}
+                <div class="folder-manager-view" x-show="mode === 'view'">
+                    <span class="folder-manager-name folder-manager-shared">
+                        <i class="icon-folder"></i>
+                        <span>{{ folder.name }}</span>
+                    </span>
+                    <span class="folder-manager-count">shared by {{ folder.user.get_full_name|default:folder.user.username }}</span>
+                    <button type="button"
+                            class="btn-icon folder-manager-action folder-manager-delete-button"
+                            title="Remove from my list"
+                            aria-label="Remove {{ folder.name }} from my list"
+                            @click="mode = 'delete'">
+                        <i class="icon-trash-2"></i>
+                    </button>
+                </div>
+                <div class="folder-manager-confirm" x-show="mode === 'delete'" x-cloak>
+                    <p>
+                        Remove <strong>{{ folder.name }}</strong> from your list? It stays with its owner.
+                    </p>
+                    <div class="folder-manager-buttons">
+                        <button type="button" class="btn btn-secondary" @click="mode = 'view'">Cancel</button>
+                        <button type="button"
+                                class="btn btn-danger"
+                                hx-post="{% url 'folder-manage-delete' id=folder.id page=page %}"
+                                hx-target="#folder-manager">Remove</button>
+                    </div>
+                </div>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li class="folder-manager-row folder-manager-empty">No folders yet.</li>
+    {% endfor %}
+</ul>

@@ -1,11 +1,14 @@
 <div class="card folders">
     <div class="card-title flex-center-space">
         <h1>Folders</h1>
+        {# Folders are added, renamed, shared and deleted in one dialog (folders/manage.html) #}
         <a class="square-button"
            href="#"
-           hx-get="{% url 'folder-form' page=page %}"
+           title="Manage folders"
+           aria-label="Manage folders"
+           hx-get="{% url 'folder-manage' page=page %}"
            hx-target="#htmx-modal-container">
-            <i class="icon-plus"></i>
+            <i class="icon-folder-cog"></i>
         </a>
     </div>
     <div id="folder-tree-container"

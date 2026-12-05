@@ -607,7 +607,7 @@ th,
    the name alone says it. The rows keep their words where they were. */
 .card.folders,
 .card.contacts:has(> .list-group:last-child) {
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.25rem;
 }
 
 .card.folders .list-group,
@@ -666,7 +666,7 @@ th,
   }
 
   .card:is(.tasks, .notes, .favorites):has(.table-container:last-child) {
-    padding-bottom: 0.5rem;
+    padding-bottom: 0.25rem;
   }
 
   .card:is(.tasks, .notes, .favorites) .table-container:last-child {
@@ -683,7 +683,7 @@ th,
    card's foot */
 @media (min-width: 992px) {
   .card.contact {
-    padding-bottom: 0.5rem;
+    padding-bottom: 0.25rem;
   }
 
   .card.contact .contact-tab-content {

@@ -1,7 +1,8 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ObjectDoesNotExist
-from django.http import Http404, HttpResponse, JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
 from accounts.models import CustomUser
 from apps.folders.folders import (
@@ -11,6 +12,19 @@ from apps.folders.folders import (
     toggle_home,
 )
 from apps.folders.models import Folder
+
+
+def _remove_folder(user, folder, page):
+    """Delete the user's own folder, or take them off one shared with
+    them; either way it is no longer the folder they have open."""
+    attr = f"{page}_folder"
+    if getattr(user, attr) == folder.id:
+        setattr(user, attr, 0)
+        user.save()
+    if folder.user == user:
+        folder.delete()
+    else:
+        folder.editors.remove(user)
 
 
 def _redirect_page(page):
@@ -109,22 +123,7 @@ def delete(request, id, page):
     except ObjectDoesNotExist:
         raise Http404("Record not found.")
 
-    if folder.user == user:
-        attr = f"{page}_folder"
-        selected_folder_id = getattr(user, attr)
-
-        if selected_folder_id == folder.id:
-            setattr(user, attr, 0)
-            user.save()
-
-        folder.delete()
-    else:
-        folder.editors.remove(user)
-
-        attr = f"{page}_folder"
-        if getattr(user, attr) == folder.id:
-            setattr(user, attr, 0)
-            user.save()
+    _remove_folder(user, folder, page)
 
     return _redirect_page(page)
 
@@ -242,51 +241,6 @@ def folder_tree(request):
 
 
 @login_required
-def folder_form(request, page, id=None):
-    """Return folder form in modal for htmx, or process form submission."""
-    user = request.user
-    folder = None
-    is_shared = False
-
-    if id:
-        accessible_ids = get_accessible_folder_ids(user, page)
-        try:
-            folder = Folder.objects.filter(pk=id, id__in=accessible_ids).get()
-            is_shared = folder.user != user
-        except ObjectDoesNotExist:
-            raise Http404("Record not found.")
-
-    if request.method == "POST":
-        if folder:
-            if folder.user == user:
-                folder.name = request.POST.get("name", folder.name).strip()
-                folder.save()
-        else:
-            folder = Folder()
-            folder.user = user
-            folder.page = page
-            folder.name = request.POST.get("name", "").strip()
-
-            if not folder.name:
-                return HttpResponse(
-                    status=204, headers={"HX-Trigger": "foldersChanged"}
-                )
-
-            folder.save()
-
-        return HttpResponse(status=204, headers={"HX-Trigger": "foldersChanged"})
-
-    # GET request - display the form
-    context = {
-        "page": page,
-        "folder": folder,
-        "is_shared": is_shared,
-        "action": f"/folders/form/{id}/{page}" if id else f"/folders/form/{page}",
-    }
-    return render(request, "folders/form.html", context)
-
-
-@login_required
 def select_htmx(request, id, page):
     """Select folder via htmx and return updated task list."""
     user = request.user
@@ -328,45 +282,150 @@ def select_htmx(request, id, page):
     return _redirect_page(page)
 
 
-@login_required
-def home_htmx(request, id, page):
-    """Toggle folder home status via htmx and return updated tree."""
-    # The owner's alone: a shared folder stays where its owner put it
-    toggle_home(get_object_or_404(Folder, pk=id, user=request.user))
-
-    context = _get_folder_context(request, page)
-    return render(request, "folders/tree.html", context)
+# The Manage folders dialog
 
 
-@login_required
-def delete_htmx(request, id, page):
-    """Delete folder via htmx and return updated tree."""
-    user = request.user
+FOLDERS_CHANGED = "folders-changed"
 
-    accessible_ids = get_accessible_folder_ids(user, page)
-    try:
-        folder = Folder.objects.filter(pk=id, id__in=accessible_ids).get()
-    except ObjectDoesNotExist:
+# The pages that keep folders, and what each calls the things in one
+PAGES = {
+    "tasks": "task",
+    "notes": "note",
+    "contacts": "contact",
+    "favorites": "favorite",
+}
+
+# The pages whose folders the home page can show
+HOME_PAGES = {"tasks", "favorites"}
+
+NAME_LENGTH = Folder._meta.get_field("name").max_length
+
+
+def _items(page):
+    """The model of what a page's folders hold."""
+    if page == "tasks":
+        from apps.tasks.models import Task
+
+        return Task
+    if page == "notes":
+        from apps.notes.models import Note
+
+        return Note
+    if page == "contacts":
+        from apps.contacts.models import Contact
+
+        return Contact
+    from apps.favorites.models import Favorite
+
+    return Favorite
+
+
+def _manager_context(request, page, error=None, new_name="", focus_add=False):
+    if page not in PAGES:
+        raise Http404("No such page.")
+    return {
+        "page": page,
+        "noun": PAGES[page],
+        "folders": get_folders_for_page(request, page),
+        "can_home": page in HOME_PAGES,
+        "error": error,
+        "new_name": new_name,
+        "focus_add": focus_add,
+    }
+
+
+def _manager(request, page, **kwargs):
+    """The dialog's list, redrawn in place."""
+    context = _manager_context(request, page, **kwargs)
+    return render(request, "folders/manage-list.html", context)
+
+
+def _changed(response):
+    """Tell the dialog something changed, so closing it reloads the page."""
+    response["HX-Trigger"] = FOLDERS_CHANGED
+    return response
+
+
+def _accessible_folder(request, id, page):
+    """A folder of this page that the user owns or shares, or a 404."""
+    if page not in PAGES:
+        raise Http404("No such page.")
+    accessible_ids = get_accessible_folder_ids(request.user, page)
+    folder = Folder.objects.filter(pk=id, id__in=accessible_ids).first()
+    if folder is None:
         raise Http404("Record not found.")
+    return folder
+
+
+@login_required
+def manage(request, page):
+    """The Manage folders dialog."""
+    return render(request, "folders/manage.html", _manager_context(request, page))
+
+
+@login_required
+@require_POST
+def manage_add(request, page):
+    if page not in PAGES:
+        raise Http404("No such page.")
+    name = request.POST.get("name", "").strip()
+    if not name:
+        return _manager(request, page, error="Give the folder a name.", focus_add=True)
+    if len(name) > NAME_LENGTH:
+        return _manager(
+            request, page, error="That name is too long.", new_name=name, focus_add=True
+        )
+    Folder.objects.create(user=request.user, page=page, name=name)
+    # The box stays ready for the next one
+    return _changed(_manager(request, page, focus_add=True))
+
+
+@login_required
+@require_POST
+def manage_rename(request, id, page):
+    """Rename a folder: its owner's alone."""
+    folder = _accessible_folder(request, id, page)
+    if folder.user != request.user:
+        raise Http404("Record not found.")
+    name = request.POST.get("name", "").strip()
+    if not name or len(name) > NAME_LENGTH:
+        return _manager(
+            request, page, error="A folder's name can't be empty or too long."
+        )
+    if name == folder.name:
+        return _manager(request, page)
+    folder.name = name
+    folder.save()
+    return _changed(_manager(request, page))
+
+
+@login_required
+@require_POST
+def manage_home(request, id, page):
+    """Put a folder on the home page or take it off: its owner's alone."""
+    if page not in HOME_PAGES:
+        raise Http404("No such page.")
+    toggle_home(get_object_or_404(Folder, pk=id, user=request.user, page=page))
+    return _changed(_manager(request, page))
+
+
+@login_required
+@require_POST
+def manage_delete(request, id, page):
+    """Delete a folder, or leave one that is shared with the user. What
+    the owner keeps in a deleted folder moves to another of their folders
+    (move_to), or to the Inbox; what anyone else keeps there goes to
+    their own Inbox."""
+    user = request.user
+    folder = _accessible_folder(request, id, page)
 
     if folder.user == user:
-        attr = f"{page}_folder"
-        selected_folder_id = getattr(user, attr)
-
-        if selected_folder_id == folder.id:
-            setattr(user, attr, 0)
-            user.save()
-
-        folder.delete()
-    else:
-        folder.editors.remove(user)
-        attr = f"{page}_folder"
-        if getattr(user, attr) == folder.id:
-            setattr(user, attr, 0)
-            user.save()
-
-    if request.headers.get("HX-Target") != "folder-tree-container":
-        return HttpResponse(status=204, headers={"HX-Trigger": "foldersChanged"})
-
-    context = _get_folder_context(request, page)
-    return render(request, "folders/tree.html", context)
+        move_to = request.POST.get("move_to")
+        if move_to:
+            target = Folder.objects.filter(pk=move_to, user=user, page=page)
+            target = target.exclude(pk=folder.pk).first()
+            if target is None:
+                return _manager(request, page, error="That folder is gone.")
+            _items(page).objects.filter(folder=folder, user=user).update(folder=target)
+    _remove_folder(user, folder, page)
+    return _changed(_manager(request, page))

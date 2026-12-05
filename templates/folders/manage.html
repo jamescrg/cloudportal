@@ -1,0 +1,28 @@
+{% comment %}
+Manage folders: every folder of the page with how many things it holds, to
+add, rename, share, put on the home page and delete in place
+(folders/manage-list.html, redrawn after each change). A change answers
+with "folders-changed"; closing the dialog after one reloads the page, so
+the folder list and the list beside it catch up.
+{% endcomment %}
+<div class="modal-dialog modal-md folder-manager"
+     x-data="{ changed: false }"
+     @folders-changed.window="changed = true"
+     @close-modal.window="if (changed) location.reload()">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">Manage Folders</h5>
+            <a href="#" aria-label="Close" @click.prevent="$dispatch('close-modal')">
+                <i class="icon-x"></i>
+            </a>
+        </div>
+        <div class="modal-body">
+            <div id="folder-manager">{% include "folders/manage-list.html" %}</div>
+        </div>
+        <div class="modal-footer">
+            <button type="button"
+                    class="btn btn-secondary"
+                    @click="$dispatch('close-modal')">Done</button>
+        </div>
+    </div>
+</div>

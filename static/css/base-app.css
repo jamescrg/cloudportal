@@ -410,6 +410,13 @@ li {
   border-color: var(--urgent);
 }
 
+/* The icon before a list's title (tasks, notes, favorites): the one the
+   folder list shows beside the same entry, in its gray */
+.card-title-icon {
+  color: var(--color-muted);
+  margin-right: 1rem;
+}
+
 .btn-icon {
   background: none;
   border: none;

@@ -43,11 +43,12 @@ FOLDERS = {
     "folder-update",
     "folder-delete",
     "folder-home",
-    "folder-form",
-    "folder-form-edit",
     "folder-select-htmx",
-    "folder-home-htmx",
-    "folder-delete-htmx",
+    "folder-manage",
+    "folder-manage-add",
+    "folder-manage-rename",
+    "folder-manage-home",
+    "folder-manage-delete",
 }
 
 

@@ -18,8 +18,8 @@
 }
 
 
-/* The add button in the folder list's heading is a bare icon: no fill,
-   no border */
+/* The Manage folders button in the folder list's heading is a bare
+   icon: no fill, no border */
 .folders .card-title .square-button {
   background: none;
   border: none;
@@ -29,18 +29,6 @@
 .folders input:focus {
   box-shadow: none;
 }
-
-.folder-row .menu-icon {
-  width: 1.5rem;
-  text-align: right;
-  flex-shrink: 0;
-}
-
-.folder-row .menu-icon .icon-ellipsis-vertical {
-  margin-right: -0.3rem;
-  color: var(--folder-menu-icon-color, var(--stone-350));
-}
-
 
 .shared-indicator,
 .home-indicator {
@@ -156,13 +144,165 @@
   margin-left: auto;
 }
 
-.folder-row > .folder-count {
-  width: 1.5rem;
-  text-align: right;
-  flex-shrink: 0;
-  margin-left: 0;
-}
-
 .folder-tree > li:first-child .folder-count {
   color: var(--color-accent-strong);
+}
+
+
+/* ==========================================================================
+   Manage folders (folders/manage.html): one row a folder, its name to
+   rename it, its count, and the buttons that put it on the home page,
+   share it, rename it and delete it; the row turns into its rename box or
+   its delete question in place
+   ========================================================================== */
+
+.folder-manager-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A long list scrolls inside the dialog, which keeps the new folder box
+   above it and Done below it in the window */
+.folder-manager .folder-manager-list {
+  max-height: calc(100dvh - 18rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.folder-manager-row {
+  border-bottom: 1px solid var(--border-medium);
+  padding: 0.5rem 0;
+}
+
+.folder-manager-row:last-child {
+  border-bottom: 0;
+}
+
+.folder-manager-view,
+.folder-manager-rename,
+.folder-manager-add {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* The name renames the folder: plain text, a text cursor over it */
+.folder-manager-name {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: text;
+  display: flex;
+  flex: 1;
+  font: inherit;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.25rem 0;
+  text-align: left;
+}
+
+/* Someone else's folder is not the user's to rename */
+.folder-manager-shared {
+  cursor: default;
+}
+
+.folder-manager-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-manager-name .icon-folder {
+  color: var(--color-muted);
+}
+
+.folder-manager-count {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.folder-manager-action {
+  color: var(--color-muted);
+  cursor: pointer;
+  line-height: 1;
+  padding: 0.25rem;
+}
+
+.folder-manager-action:hover {
+  color: var(--link);
+}
+
+/* A folder that is on the home page, or shared, shows it in its button */
+.folder-manager-action.folder-manager-on {
+  color: var(--color-accent-strong);
+}
+
+.folder-manager-delete-button:hover {
+  color: var(--urgent);
+}
+
+.folder-manager-rename .form-control,
+.folder-manager-add .form-control {
+  flex: 1;
+  min-width: 0;
+}
+
+.folder-manager-add .btn,
+.folder-manager-rename .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.folder-manager-confirm p {
+  margin: 0.25rem 0 0.75rem;
+}
+
+/* "Move to" sits in the sentence */
+.folder-manager-move {
+  display: inline-block;
+  margin-left: 0.25rem;
+  width: auto;
+}
+
+.folder-manager-buttons {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  padding-bottom: 0.25rem;
+}
+
+.folder-manager-add {
+  margin-bottom: 0.75rem;
+}
+
+.folder-manager-error {
+  color: var(--urgent);
+}
+
+/* On a phone the row closes up, so more of a long name shows */
+@media (width < 768px) {
+  .folder-manager-view {
+    gap: 0.5rem;
+  }
+}
+
+.folder-manager-empty {
+  color: var(--color-muted);
+}
+
+/* A little wider than modal-md, for long names beside their counts; on a
+   phone the dialog keeps the full width every dialog has there */
+@media (width >= 768px) {
+  .modal-dialog.folder-manager {
+    max-width: 640px;
+  }
+
+  /* The count column keeps its place when the buttons differ by row */
+  .folder-manager-count {
+    margin-right: 0.5rem;
+  }
 }

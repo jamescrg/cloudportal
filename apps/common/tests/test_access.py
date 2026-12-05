@@ -171,11 +171,37 @@ def test_anothers_folder_cannot_be_put_on_or_off_their_home_page(
     client, stranger, favorite
 ):
     folder = favorite.folder
-    for name in ("folder-home", "folder-home-htmx"):
-        url = reverse(name, args=[folder.id, "favorites"])
-        assert client.get(url).status_code == 404
+    url = reverse("folder-home", args=[folder.id, "favorites"])
+    assert client.get(url).status_code == 404
+    url = reverse("folder-manage-home", args=[folder.id, "favorites"])
+    assert client.post(url).status_code == 404
     folder.refresh_from_db()
     assert not folder.home_column
+
+
+def test_anothers_folder_cannot_be_renamed_deleted_or_emptied_into(
+    client, stranger, favorite
+):
+    folder = favorite.folder
+    args = [folder.id, "favorites"]
+    url = reverse("folder-manage-rename", args=args)
+    assert client.post(url, {"name": "Taken"}).status_code == 404
+    assert client.post(reverse("folder-manage-delete", args=args)).status_code == 404
+
+    # nor can one's own things be moved into it by deleting one's own folder
+    own = Folder.objects.create(user=stranger, page="favorites", name="Own")
+    mine = Favorite.objects.create(
+        user=stranger, folder=own, name="Mine", url="https://mine.example"
+    )
+    url = reverse("folder-manage-delete", args=[own.id, "favorites"])
+    assert client.post(url, {"move_to": folder.id}).status_code == 200
+    mine.refresh_from_db()
+    assert mine.folder == own
+
+    folder.refresh_from_db()
+    assert folder.name == "Mine" and "Mine" not in client.get(
+        reverse("folder-manage", args=["favorites"])
+    ).content.decode().replace("Mine.example", "")
 
 
 def test_a_user_cannot_share_anothers_task_folder_with_themselves(

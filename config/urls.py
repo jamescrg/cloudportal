@@ -78,24 +78,28 @@ urlpatterns = [
     path("folders/share/<int:id>/<str:page>", folders.share, name="folder-share"),
     # folders htmx
     path("folders/tree/", folders.folder_tree, name="folders-tree"),
-    path("folders/form/<str:page>", folders.folder_form, name="folder-form"),
-    path(
-        "folders/form/<int:id>/<str:page>", folders.folder_form, name="folder-form-edit"
-    ),
     path(
         "folders/<int:id>/<str:page>/select",
         folders.select_htmx,
         name="folder-select-htmx",
     ),
+    # the Manage folders dialog
+    path("folders/manage/<str:page>", folders.manage, name="folder-manage"),
+    path("folders/manage/<str:page>/add", folders.manage_add, name="folder-manage-add"),
     path(
-        "folders/<int:id>/<str:page>/home",
-        folders.home_htmx,
-        name="folder-home-htmx",
+        "folders/manage/<int:id>/<str:page>/rename",
+        folders.manage_rename,
+        name="folder-manage-rename",
     ),
     path(
-        "folders/<int:id>/<str:page>/delete",
-        folders.delete_htmx,
-        name="folder-delete-htmx",
+        "folders/manage/<int:id>/<str:page>/home",
+        folders.manage_home,
+        name="folder-manage-home",
+    ),
+    path(
+        "folders/manage/<int:id>/<str:page>/delete",
+        folders.manage_delete,
+        name="folder-manage-delete",
     ),
     # the icons of a shortcut on a phone's home screen
     path("manifest.webmanifest", webapp.manifest, name="web-app-manifest"),

@@ -4,12 +4,13 @@
      hx-target="#notes">
     <div class="card-title flex-center-space" id="notes-normal-toolbar">
         <h1 class="folder-title">
+            {% comment %} The icon is the one the folder list shows beside the same entry {% endcomment %}
             {% if notes_folder_all %}
-                All
+                <i class="icon-folders card-title-icon"></i>All
             {% elif selected_folder %}
-                {{ selected_folder.name }}
+                <i class="icon-folder card-title-icon"></i>{{ selected_folder.name }}
             {% else %}
-                Inbox
+                <i class="icon-inbox card-title-icon"></i>Inbox
             {% endif %}
         </h1>
         <input type="text"

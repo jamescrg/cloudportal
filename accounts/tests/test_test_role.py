@@ -107,10 +107,12 @@ def test_the_extension_popup_works(client, tester):
 
 
 def test_folders_of_favorites_alone(client, tester):
-    assert client.get(reverse("folder-form", args=["favorites"])).status_code == 200
+    assert client.get(reverse("folder-manage", args=["favorites"])).status_code == 200
     assert client.get(reverse("folders-tree"), {"page": "favorites"}).status_code == 200
 
-    assert client.get(reverse("folder-form", args=["tasks"])).status_code == 403
+    assert client.get(reverse("folder-manage", args=["tasks"])).status_code == 403
+    add = reverse("folder-manage-add", args=["tasks"])
+    assert client.post(add, {"name": "Work"}).status_code == 403
     assert client.get(reverse("folders-tree"), {"page": "tasks"}).status_code == 403
     assert client.get(reverse("folders-tree")).status_code == 403
 
@@ -123,6 +125,8 @@ def test_a_folder_cannot_be_shared_so_the_other_users_are_not_seen(client, teste
 
     html = client.get(reverse("favorites")).content.decode()
     assert url not in html and "somebody" not in html
+    html = client.get(reverse("folder-manage", args=["favorites"])).content.decode()
+    assert "Mine" in html and url not in html
 
 
 def test_the_nav_offers_favorites_and_logging_out_alone(client, tester):
