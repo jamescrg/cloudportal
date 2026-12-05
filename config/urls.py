@@ -97,6 +97,8 @@ urlpatterns = [
         folders.delete_htmx,
         name="folder-delete-htmx",
     ),
+    # the icons of a shortcut on a phone's home screen
+    path("manifest.webmanifest", webapp.manifest, name="web-app-manifest"),
     # removes the service worker of the installed app the site once was
     path("service-worker.js", webapp.service_worker, name="web-app-worker"),
     # home

@@ -30,6 +30,10 @@
                   sizes="180x180"
                   href="{% static_v 'images/apple-touch-icon-matcha.png' %}">
         {% endif %}
+        {# For its icons alone: a shortcut on a phone's home screen is drawn from them (apps/home/webapp.py); fetched with the session, for a site behind a login gate #}
+        <link rel="manifest"
+              href="{% url 'web-app-manifest' %}"
+              crossorigin="use-credentials">
         <!-- set viewport for mobile devices -->
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <!-- CSS reset -->
