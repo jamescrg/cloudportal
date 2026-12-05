@@ -62,6 +62,7 @@ def _get_notes_list_context(request):
         "notes": pagination.get_object_list(),
         "number_notes": queryset.count(),
         "current_order": bare_field,
+        "sort_desc": current_order.startswith("-"),
         "keyword": keyword,
         "selected_folder": selected_folder,
         "notes_folder_all": notes_folder_all,

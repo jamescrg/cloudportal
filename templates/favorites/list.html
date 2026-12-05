@@ -1,5 +1,6 @@
 <div class="table-container{% if user.home_icons_muted %} favicons-thematic{% endif %}">
-    <table class="table favorites-table">
+    <table class="table favorites-table"
+           data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
         <tr>
             <th class="fav-select-col">
                 <i class="icon-square" id="select-all-favorites"></i>

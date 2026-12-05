@@ -62,6 +62,7 @@ def _get_favorites_list_context(request):
         "session_key": session_key,
         "trigger_key": trigger_key,
         "current_order": bare_field,
+        "sort_desc": order_by.startswith("-"),
         "keyword": keyword,
         "all_count": base_count_qs.count(),
         "inbox_count": base_count_qs.filter(folder__isnull=True).count(),

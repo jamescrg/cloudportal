@@ -25,6 +25,8 @@
   /* The page, the card, the line, the inks and the green */
   --paper-bg: oklch(0.94 0.008 91);
   --paper-card: oklch(0.967 0.008 91.5);
+  /* a step above the card, for a field on a phone's sheet */
+  --paper-lift: oklch(0.985 0.006 92);
   --paper-line: oklch(0.756 0.041 82.3);
   --paper-ink: oklch(0.427 0.006 48.6);
   --paper-ink-strong: oklch(0.344 0.007 48.4);
@@ -209,6 +211,8 @@
 
     --paper-bg: oklch(0.235 0.006 75);
     --paper-card: oklch(0.272 0.007 75);
+  --paper-lift: oklch(0.305 0.008 75);
+    --paper-lift: oklch(0.305 0.008 75);
     --paper-line: oklch(0.36 0.014 78);
     --paper-line-strong: oklch(0.43 0.016 78);
     --paper-ink: oklch(0.82 0.026 84);
@@ -474,17 +478,23 @@ th,
 }
 
 /* On a phone the cards run edge to edge on a page of their own colour
-   (base-app.css), so there is no edge to rule; and that colour is the
-   page's, the bars at the head and the foot with it, one sheet from top
-   to bottom, on which a field is the card's colour, as in a dialog */
+   (base-app.css), so there is no edge to rule, and the bars at the head
+   and the foot are that colour too: one sheet from top to bottom, on
+   which a field is a step lighter still, the brightest thing where one
+   writes. The home page, whose cards stand apart, goes up the same step:
+   the card's colour behind, its cards the lighter one. */
 @media (max-width: 991.98px) {
   :root {
-    --background-nav: var(--paper-bg);
+    --background-body: var(--paper-card);
+    --background-nav: var(--paper-card);
   }
 
-  body:not([data-page="home"]) {
-    --background-light: var(--paper-card);
-    --background-section: var(--paper-bg);
+  body {
+    --background-light: var(--paper-lift);
+  }
+
+  body[data-page="home"] {
+    --background-section: var(--paper-lift);
   }
 
   body:not([data-page="home"]) .card {
@@ -550,6 +560,17 @@ th,
 .table th button,
 .table th .btn-sort {
   font: inherit;
+}
+
+/* The weather's table of the hour has its labels down the side, heads
+   only in the markup: ruled in the soft line as the values beside them
+   are, and the first carrying its half of the rule across the top */
+.current-conditions .table th {
+  border-bottom-color: var(--paper-line-soft);
+}
+
+.current-conditions .table tr:first-child th {
+  border-top: 1px solid var(--border-medium);
 }
 
 .table td,

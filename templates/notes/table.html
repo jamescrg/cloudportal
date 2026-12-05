@@ -1,5 +1,7 @@
 <div class="table-container">
-    <table id="notes-list" class="table notes-list">
+    <table id="notes-list"
+           class="table notes-list"
+           data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
         <tr>
             <th class="select-col">
                 <i class="icon-square" id="select-all-notes"></i>

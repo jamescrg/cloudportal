@@ -14,7 +14,8 @@
     </div>
 </div>
 <div class="table-container">
-    <table class="table">
+    <table class="table"
+           data-sort-dir="{% if current_order|first == '-' %}desc{% else %}asc{% endif %}">
         <tr>
             <th>
                 Username

@@ -429,6 +429,20 @@ li {
   color: var(--color-accent-strong);
 }
 
+/* The sorted column shows its direction: one chevron, up for ascending,
+   down for descending, from the table's data-sort-dir. The glyph is
+   swapped here rather than in every template; these are Lucide's
+   codepoints for chevron-up and chevron-down (lucide-static, base.html),
+   and need checking if that version changes. A head that sorts by an
+   icon of its own, the tasks' flag, keeps it. */
+.btn-sort.active .icon-chevrons-up-down::before {
+  content: "\e070";
+}
+
+[data-sort-dir="desc"] .btn-sort.active .icon-chevrons-up-down::before {
+  content: "\e06d";
+}
+
 .button-link {
   background: none;
   border: none;

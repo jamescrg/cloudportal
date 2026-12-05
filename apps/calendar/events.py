@@ -108,12 +108,21 @@ def default_end_time(start_time):
     return last_minute if start_time < last_minute else None
 
 
-def current_order(filter):
-    """The field the list is sorted by, without its direction."""
+def _order(filter):
     order = filter.data.get("order_by", "date")
     if isinstance(order, list):
         order = order[0] if order else "date"
-    return order.lstrip("-")
+    return order
+
+
+def current_order(filter):
+    """The field the list is sorted by, without its direction."""
+    return _order(filter).lstrip("-")
+
+
+def sort_descending(filter):
+    """Whether the list runs from the last to the first."""
+    return _order(filter).startswith("-")
 
 
 def toolbar_context(request):
@@ -156,4 +165,5 @@ def get_table_data(request):
         "trigger_key": TRIGGER_KEY,
         "objects": event_list,
         "current_order": current_order(filter),
+        "sort_desc": sort_descending(filter),
     }

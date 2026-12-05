@@ -77,7 +77,8 @@
 </div>
 {% include "tasks/taskform.html" %}
 <div class="table-container">
-    <table class="table tasks-table">
+    <table class="table tasks-table"
+           data-sort-dir="{% if current_sort|first == '-' %}desc{% else %}asc{% endif %}">
         <tr>
             <th class="tasks-col-checkbox">
                 {% comment %}

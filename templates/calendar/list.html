@@ -1,6 +1,7 @@
 {% include "calendar/header.html" %}
 <div class="table-container">
-    <table class="table events-table">
+    <table class="table events-table"
+           data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
         <tr>
             <th class="date">
                 Date
