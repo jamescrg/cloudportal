@@ -19,9 +19,7 @@
                                     @click="toggle()"
                                     :aria-expanded="open">
                                 <span>
-                                    {% if theme_base == "hojicha" %}
-                                        Hojicha
-                                    {% elif theme_base == "auto" %}
+                                    {% if theme_base == "auto" %}
                                         Auto
                                     {% elif theme_base == "paper" %}
                                         Paper
@@ -36,11 +34,6 @@
                                     <a class="dropdown-item"
                                        href="#"
                                        @click.prevent="$el.closest('form').querySelector('[name=theme]').value='matcha'; $el.closest('form').submit();">Matcha</a>
-                                </li>
-                                <li {% if theme_base == "hojicha" %}class="active"{% endif %}>
-                                    <a class="dropdown-item"
-                                       href="#"
-                                       @click.prevent="$el.closest('form').querySelector('[name=theme]').value='hojicha'; $el.closest('form').submit();">Hojicha</a>
                                 </li>
                                 <li {% if theme_base == "auto" %}class="active"{% endif %}>
                                     <a class="dropdown-item"
@@ -112,8 +105,8 @@
                     <td class="setting-control">
                         {% comment %}
                         A switch: on, the theme takes its atmospheric variant
-                        (Matcha Lavender, Hojicha Steam, or the one of those
-                        the device's light or dark calls for, under Auto) with
+                        (Matcha Lavender; under Auto that in the light, and
+                        nothing in the dark, where Auto is Paper) with
                         the gradient wash and the weather.
                         {% endcomment %}
                         <form action="{% url 'settings-theme-atmosphere' %}"

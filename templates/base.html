@@ -69,24 +69,30 @@
             <link rel="stylesheet" href="{% static_v_page %}">
         {% endif %}
         <link rel="stylesheet" href="{% static_v 'css/icons.css' %}">
-        {% if theme_base and theme_base != "matcha" %}
-            <link rel="stylesheet" href="{% static_v_theme theme_base %}">
-        {% endif %}
-        {% if theme_variant %}
-            <link rel="stylesheet" href="{% static_v 'css/atmosphere.css' %}">
-            {% if theme == "auto-atmosphere" %}
-                {% comment %}
-                Auto's atmosphere follows the device: Matcha Lavender over
-                the light, Hojicha Steam over the dark (theme-auto.css
-                holds Hojicha's colours behind the same condition)
-                {% endcomment %}
+        {% if theme_base == "auto" %}
+            {% comment %}
+            Auto follows the device: Matcha, loaded above, in the light,
+            and Paper over it in the dark, where Paper shows its dark
+            side. Its atmosphere is Matcha Lavender's, in the light alone:
+            Paper is flat.
+            {% endcomment %}
+            <link rel="stylesheet"
+                  href="{% static_v_theme 'paper' %}"
+                  media="(prefers-color-scheme: dark)">
+            {% if theme_variant %}
+                <link rel="stylesheet"
+                      href="{% static_v 'css/atmosphere.css' %}"
+                      media="(prefers-color-scheme: light)">
                 <link rel="stylesheet"
                       href="{% static_v_theme 'matcha-lavender' %}"
                       media="(prefers-color-scheme: light)">
-                <link rel="stylesheet"
-                      href="{% static_v_theme 'hojicha-steam' %}"
-                      media="(prefers-color-scheme: dark)">
-            {% else %}
+            {% endif %}
+        {% else %}
+            {% if theme_base and theme_base != "matcha" %}
+                <link rel="stylesheet" href="{% static_v_theme theme_base %}">
+            {% endif %}
+            {% if theme_variant %}
+                <link rel="stylesheet" href="{% static_v 'css/atmosphere.css' %}">
                 <link rel="stylesheet" href="{% static_v_theme %}">
             {% endif %}
         {% endif %}

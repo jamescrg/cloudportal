@@ -21,7 +21,12 @@
         <link rel="stylesheet" href="{% static_v 'css/base-palette.css' %}" />
         <link rel="stylesheet" href="{% static_v 'css/theme-matcha.css' %}" />
         {# The extension's popup takes a variant's colours, not its atmosphere #}
-        {% if theme_base and theme_base != "matcha" %}
+        {% if theme_base == "auto" %}
+            {# Auto: Matcha in the light, Paper's dark side over it in the dark #}
+            <link rel="stylesheet"
+                  href="{% static_v_theme 'paper' %}"
+                  media="(prefers-color-scheme: dark)" />
+        {% elif theme_base and theme_base != "matcha" %}
             <link rel="stylesheet" href="{% static_v_theme theme_base %}" />
         {% endif %}
         <link rel="stylesheet" href="{% static_v 'css/base-app.css' %}" />

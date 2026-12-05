@@ -18,8 +18,8 @@ def page_for(client, theme, atmosphere="off"):
 
 
 def test_original_theme_has_no_atmosphere(client):
-    html = page_for(client, "hojicha")
-    assert "css/theme-hojicha.css" in html
+    html = page_for(client, "matcha")
+    assert "css/theme-matcha.css" in html
     assert "atmosphere.css" not in html
     assert 'class="atmos"' not in html
 
@@ -63,18 +63,45 @@ def test_matcha_paper_is_gone_and_its_devices_are_on_paper(client, old):
     assert "Matcha Paper" not in html
 
 
-def test_hojicha_steam_builds_on_hojicha(client):
-    html = page_for(client, "hojicha-steam", atmosphere="on")
-    hojicha = html.index("css/theme-hojicha.css")
-    atmosphere = html.index("css/atmosphere.css")
-    steam = html.index("css/theme-hojicha-steam.css")
-    assert hojicha < atmosphere < steam
-    assert 'class="atmos"' in html
+@pytest.mark.parametrize("old", ["hojicha", "hojicha-steam"])
+def test_hojicha_is_gone_and_its_devices_are_on_papers_dark(client, old):
+    """A device still holding Hojicha, with its steam or without, is
+    moved to Paper held to the dark, and can then be let adapt"""
+    session = client.session
+    session["theme"] = old
+    session.save()
+    html = client.get(reverse("settings")).content.decode()
+    assert "css/theme-paper.css" in html and 'data-scheme="dark"' in html
+    assert "css/theme-hojicha" not in html and "atmosphere.css" not in html
+    assert client.session["theme"] == "paper"
+    assert client.session["theme_scheme"] == "dark"
+    assert "Hojicha" not in html
+
+    client.post(reverse("settings-theme-scheme"), {"scheme": ""})
+    html = client.get(reverse("settings")).content.decode()
+    assert "css/theme-paper.css" in html and "data-scheme" not in html
+
+
+@pytest.mark.parametrize("gone", ["hojicha", "hojicha-steam"])
+def test_a_theme_that_is_gone_cannot_be_chosen(client, gone):
+    html = page_for(client, "matcha")
+    assert "Hojicha" not in html
+    client.post(reverse("settings-theme"), {"theme": gone})
+    assert client.session["theme"] == "matcha"
+
+
+def test_every_theme_has_its_stylesheet():
+    from django.conf import settings
+
+    from config.context import THEMES
+
+    for name in THEMES - {"auto", "auto-atmosphere"}:
+        assert (settings.BASE_DIR / "static" / "css" / f"theme-{name}.css").exists()
 
 
 def test_the_page_offers_the_base_themes_and_an_atmosphere_switch(client):
     html = page_for(client, "matcha")
-    assert "Matcha" in html and "Hojicha" in html and "Auto" in html
+    assert "Matcha" in html and "Paper" in html and "Auto" in html
     assert "Matcha Lavender" not in html
     assert 'role="switch"' in html and 'aria-checked="false"' in html
 
@@ -90,54 +117,72 @@ def test_the_atmosphere_switch_turns_the_variant_on_and_off(client):
 
 
 def test_choosing_a_base_keeps_the_atmosphere(client):
-    client.post(reverse("settings-theme"), {"theme": "hojicha-steam"})
+    client.post(reverse("settings-theme"), {"theme": "matcha-lavender"})
     client.post(reverse("settings-theme"), {"theme": "matcha"})
     assert client.session["theme"] == "matcha-lavender"
     client.post(reverse("settings-theme"), {"theme": "auto"})
     assert client.session["theme"] == "auto-atmosphere"
+    client.post(reverse("settings-theme"), {"theme": "paper"})
+    assert client.session["theme"] == "paper"
 
 
-def test_autos_atmosphere_follows_the_device(client):
-    """Auto's variant loads both atmospheres, each behind the device's
-    light or dark, over Auto's colours."""
-    client.post(reverse("settings-theme"), {"theme": "auto"})
-    client.post(reverse("settings-theme-atmosphere"), {"atmosphere": "off"})
+DARK = 'media="(prefers-color-scheme: dark)"'
+LIGHT = 'media="(prefers-color-scheme: light)"'
+
+
+def loaded(html, sheet):
+    """The link that loads a stylesheet, from its address on"""
+    return html.partition(sheet)[2][:120]
+
+
+def test_auto_is_matcha_in_the_light_and_paper_in_the_dark(client):
+    """Auto loads Paper over Matcha behind the device's dark, and is not
+    held to a side; its atmosphere is Matcha Lavender's, in the light"""
+    html = page_for(client, "auto")
     assert client.session["theme"] == "auto"
-    html = client.get(reverse("settings")).content.decode()
-    assert "atmosphere.css" not in html and "disabled" not in html
+    assert html.index("css/theme-matcha.css") < html.index("css/theme-paper.css")
+    assert DARK in loaded(html, "css/theme-paper.css")
+    assert "css/theme-auto" not in html and "data-scheme" not in html
+    assert "atmosphere.css" not in html and 'class="atmos"' not in html
+    assert 'aria-label="Light or dark"' not in html
 
     client.post(reverse("settings-theme-atmosphere"), {"atmosphere": "on"})
     assert client.session["theme"] == "auto-atmosphere"
     html = client.get(reverse("settings")).content.decode()
-    assert "css/theme-auto.css" in html and "css/atmosphere.css" in html
-    lavender = html.index("css/theme-matcha-lavender.css")
-    steam = html.index("css/theme-hojicha-steam.css")
-    assert 'media="(prefers-color-scheme: light)"' in html[lavender:][:120]
-    assert 'media="(prefers-color-scheme: dark)"' in html[steam:][:120]
-    assert "css/theme-auto-atmosphere.css" not in html
-    assert 'class="atmos"' in html
+    assert DARK in loaded(html, "css/theme-paper.css")
+    assert LIGHT in loaded(html, "css/atmosphere.css")
+    assert LIGHT in loaded(html, "css/theme-matcha-lavender.css")
+    assert "css/theme-hojicha" not in html and 'class="atmos"' in html
 
 
 def test_with_no_theme_chosen_it_follows_the_device_with_the_atmosphere(client, user):
     html = client.get(reverse("settings")).content.decode()
-    assert "css/theme-auto.css" in html
+    assert DARK in loaded(html, "css/theme-paper.css")
     assert "css/atmosphere.css" in html and 'aria-checked="true"' in html
 
 
+def test_the_sign_in_page_follows_the_device_as_auto_does():
+    from django.test import Client
+
+    html = Client().get(reverse("login")).content.decode()
+    assert DARK in loaded(html, "css/theme-paper.css")
+    assert "css/theme-auto" not in html
+
+
 def test_the_theme_is_kept_for_the_device(client, user):
-    client.post(reverse("settings-theme"), {"theme": "hojicha"})
+    client.post(reverse("settings-theme"), {"theme": "matcha"})
     html = client.get(reverse("settings")).content.decode()
-    assert "css/theme-hojicha.css" in html
+    assert "css/theme-paper.css" not in html
 
 
 def test_another_device_is_not_changed(client, user):
     from django.test import Client
 
-    client.post(reverse("settings-theme"), {"theme": "hojicha"})
+    client.post(reverse("settings-theme"), {"theme": "matcha"})
     other = Client()
     other.force_login(user)
     html = other.get(reverse("settings")).content.decode()
-    assert "css/theme-auto.css" in html
+    assert "css/atmosphere.css" in html
 
 
 def test_a_theme_that_isnt_one_is_ignored(client, user):

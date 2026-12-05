@@ -19,7 +19,10 @@
 <!-- app stylesheets -->
 <link rel="stylesheet" href="{% static_v 'css/base-palette.css' %}">
 <link rel="stylesheet" href="{% static_v 'css/theme-matcha.css' %}">
-<link rel="stylesheet" href="{% static_v 'css/theme-auto.css' %}">
+{# As Auto: Matcha in the light, Paper's dark side over it in the dark #}
+<link rel="stylesheet"
+      href="{% static_v 'css/theme-paper.css' %}"
+      media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="{% static_v 'css/base-app.css' %}">
 <link rel="stylesheet" href="{% static_v 'css/base-forms.css' %}">
 <link rel="stylesheet" href="{% static_v 'css/base-auth.css' %}">
