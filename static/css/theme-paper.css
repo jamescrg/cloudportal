@@ -211,7 +211,6 @@
 
     --paper-bg: oklch(0.235 0.006 75);
     --paper-card: oklch(0.272 0.007 75);
-  --paper-lift: oklch(0.305 0.008 75);
     --paper-lift: oklch(0.305 0.008 75);
     --paper-line: oklch(0.36 0.014 78);
     --paper-line-strong: oklch(0.43 0.016 78);
@@ -269,6 +268,7 @@
 
   --paper-bg: oklch(0.235 0.006 75);
   --paper-card: oklch(0.272 0.007 75);
+  --paper-lift: oklch(0.305 0.008 75);
   --paper-line: oklch(0.36 0.014 78);
   --paper-line-strong: oklch(0.43 0.016 78);
   --paper-ink: oklch(0.82 0.026 84);
@@ -483,6 +483,27 @@ th,
    which a field is a step lighter still, the brightest thing where one
    writes. The home page, whose cards stand apart, goes up the same step:
    the card's colour behind, its cards the lighter one. */
+/* At night the phone's sheet is a step up again, the charcoal being
+   deep in the hand: the sheet the day's field step, the field one above
+   it, and the line raised to stay clear of both. Twice, as the dark is. */
+@media (max-width: 991.98px) and (prefers-color-scheme: dark) {
+  :root:not([data-scheme="light"]) {
+    --paper-card: oklch(0.305 0.008 75);
+    --paper-lift: oklch(0.34 0.009 75);
+    --paper-line: oklch(0.41 0.014 78);
+    --paper-line-strong: oklch(0.47 0.016 78);
+  }
+}
+
+@media (max-width: 991.98px) {
+  :root[data-scheme="dark"] {
+    --paper-card: oklch(0.305 0.008 75);
+    --paper-lift: oklch(0.34 0.009 75);
+    --paper-line: oklch(0.41 0.014 78);
+    --paper-line-strong: oklch(0.47 0.016 78);
+  }
+}
+
 @media (max-width: 991.98px) {
   :root {
     --background-body: var(--paper-card);
