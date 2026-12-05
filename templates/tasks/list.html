@@ -153,6 +153,16 @@
                     hx-swap="innerHTML scroll:none">
                 <i class="icon-check-check"></i>
             </button>
+            {# Delete and archive, the two that take the checked tasks off the list, stand together at the row's head #}
+            <button class="btn btn-secondary bulk-delete"
+                    title="Delete completed tasks"
+                    aria-label="Delete completed tasks"
+                    hx-post="{% url 'tasks-delete-completed-htmx' %}"
+                    hx-target="#tasks-container"
+                    hx-swap="innerHTML"
+                    hx-confirm="Are you sure you want to delete all completed tasks?">
+                <i class="icon-trash"></i>
+            </button>
             <button class="btn btn-secondary"
                     title="Archive completed tasks"
                     aria-label="Archive completed tasks"
@@ -274,15 +284,6 @@
                     {% endfor %}
                 </ul>
             </div>
-            <button class="btn btn-secondary bulk-delete"
-                    title="Delete completed tasks"
-                    aria-label="Delete completed tasks"
-                    hx-post="{% url 'tasks-delete-completed-htmx' %}"
-                    hx-target="#tasks-container"
-                    hx-swap="innerHTML"
-                    hx-confirm="Are you sure you want to delete all completed tasks?">
-                <i class="icon-trash"></i>
-            </button>
         </div>
     </div>
 {% endif %}

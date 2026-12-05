@@ -1196,3 +1196,13 @@ i.priority-lowest {
     font-weight: 500;
   }
 }
+
+/* Paper's dialogs are padded a quarter of a rem more, so the Manage
+   folders list reaches that much further for its scrollbar and keeps
+   the quarter inside it (app-folders.css) */
+@media (width >= 768px) {
+  .folder-manager .folder-manager-list {
+    margin-right: -1.25rem;
+    padding-right: 0.25rem;
+  }
+}

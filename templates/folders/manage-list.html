@@ -34,7 +34,9 @@ left. The box for a new folder is first, above a list that runs long.
                         <i class="icon-folder"></i>
                         <span>{{ folder.name }}</span>
                     </button>
-                    <span class="folder-manager-count">{{ folder.item_count }} {{ noun }}{{ folder.item_count|pluralize }}</span>
+                    {# On a phone the count is the number alone, which leaves the name the room (app-folders.css) #}
+                    <span class="folder-manager-count"
+                          title="{{ folder.item_count }} {{ noun }}{{ folder.item_count|pluralize }}">{{ folder.item_count }}<span class="folder-manager-noun">{{ noun }}{{ folder.item_count|pluralize }}</span></span>
                     {% if can_home %}
                         <button type="button"
                                 class="btn-icon folder-manager-action{% if folder.home_column %} folder-manager-on{% endif %}"

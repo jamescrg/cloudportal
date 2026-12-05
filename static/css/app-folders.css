@@ -250,9 +250,13 @@
   min-width: 0;
 }
 
+/* A button beside a box is the box's height, no taller */
 .folder-manager-add .btn,
 .folder-manager-rename .btn {
+  align-self: stretch;
   flex-shrink: 0;
+  padding-bottom: 0;
+  padding-top: 0;
   white-space: nowrap;
 }
 
@@ -283,10 +287,42 @@
   color: var(--urgent);
 }
 
-/* On a phone the row closes up, so more of a long name shows */
+/* On a phone the name has the room: the row closes up, the count is its
+   number alone, and a name too long for what is left runs onto a second
+   line where it was cut short */
 @media (width < 768px) {
   .folder-manager-view {
     gap: 0.5rem;
+  }
+
+  .folder-manager-noun {
+    display: none;
+  }
+
+  .folder-manager-name span {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* and beside a name on two lines the folder, the count and the buttons
+     stand on its first, each a line of the name's height */
+  .folder-manager-view,
+  .folder-manager-name {
+    align-items: flex-start;
+  }
+
+  .folder-manager-name .icon-folder,
+  .folder-manager-view .folder-manager-action {
+    line-height: 1.5rem;
+  }
+
+  .folder-manager-view .folder-manager-count {
+    padding: 0.25rem 0;
+  }
+
+  .folder-manager-view .folder-manager-action {
+    padding-bottom: 0.25rem;
+    padding-top: 0.25rem;
   }
 }
 
@@ -299,6 +335,16 @@
 @media (width >= 768px) {
   .modal-dialog.folder-manager {
     max-width: 640px;
+  }
+
+  /* The scrollbar runs in the dialog's right padding, clear of the bins:
+     the list reaches across the padding and keeps room for the bar
+     whether or not it shows, which leaves the rows ending about where
+     the Add button does. A phone's bar lies over the list and takes no
+     room, so this is the desk's alone. */
+  .folder-manager .folder-manager-list {
+    margin-right: -1rem;
+    scrollbar-gutter: stable;
   }
 
   /* The count column keeps its place when the buttons differ by row */
