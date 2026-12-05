@@ -704,37 +704,18 @@ th,
   }
 }
 
-/* The heads of the folders' card and the contacts' are short, as Kosmos
-   has them: half the card's padding above and below a row no taller than
-   its button. The contact's own is roomier, three quarters above and
-   below, and its name a step larger: it is what the page is about, and
-   the lists' names stand under it. */
+/* The heads of the folders' card, the contacts' and the contact's are
+   the height every card's head has, the card's padding above and a rem
+   below a row as tall as its button, so the three first rules stand in
+   line with one another. The contact's name is a step larger: it is what
+   the page is about, and the lists' names stand under it. */
 @media (min-width: 992px) {
-  .card:is(.folders, .contacts) {
-    padding-top: 0.5rem;
-  }
-
-  .card:is(.folders, .contacts) > .card-title {
-    margin-bottom: 0.5rem;
-    min-height: 2rem;
-  }
-
-  .card.contact {
-    padding-top: 0.75rem;
-  }
-
-  .card.contact > .card-title {
-    margin-bottom: 0.75rem;
+  .card:is(.folders, .contacts, .contact) > .card-title {
+    min-height: 2.25rem;
   }
 
   .card.contact > .card-title h1 {
     font-size: 1.25rem;
-  }
-
-  .card:is(.folders, .contacts) > .card-title .square-button {
-    height: 2rem;
-    padding-bottom: 0;
-    padding-top: 0;
   }
 
   .card.contact .contact-tab-content {
