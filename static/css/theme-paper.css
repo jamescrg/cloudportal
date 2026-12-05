@@ -74,10 +74,8 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
 
-  /* Body & Navigation: the bar is a card laid across the top. On a
-     phone the page is the card's colour, so the bars at its head and
-     foot are the page's own ground a shade deeper, and stand apart */
-  --paper-nav-phone: color-mix(in srgb, var(--paper-ink) 4%, var(--paper-bg));
+  /* Body & Navigation: the bar is a card laid across the top; on a
+     phone it is the page's colour, as everything there is (below) */
   /* Site icons shown thematic (interface.css) are washed in the accent's
      green rather than Matcha's lime */
   --favicon-tint: grayscale(1) sepia(1) hue-rotate(92deg) saturate(1.3) brightness(0.82);
@@ -256,8 +254,6 @@
     --calendar-chip-border: var(--paper-line-strong);
     --paper-rail: 3px solid var(--paper-accent);
     --paper-rail-holiday: 3px solid var(--paper-blue);
-
-    --paper-nav-phone: color-mix(in srgb, black 12%, var(--paper-bg));
     --favicon-tint: grayscale(1) sepia(1) hue-rotate(78deg) saturate(1) brightness(1.02);
     --shadow-color: rgb(0 0 0 / 30%);
     --shadow-color-heavy: rgb(0 0 0 / 40%);
@@ -314,8 +310,6 @@
   --calendar-chip-border: var(--paper-line-strong);
   --paper-rail: 3px solid var(--paper-accent);
   --paper-rail-holiday: 3px solid var(--paper-blue);
-
-  --paper-nav-phone: color-mix(in srgb, black 12%, var(--paper-bg));
   --favicon-tint: grayscale(1) sepia(1) hue-rotate(78deg) saturate(1) brightness(1.02);
   --shadow-color: rgb(0 0 0 / 30%);
   --shadow-color-heavy: rgb(0 0 0 / 40%);
@@ -480,10 +474,17 @@ th,
 }
 
 /* On a phone the cards run edge to edge on a page of their own colour
-   (base-app.css), so there is no edge to rule */
+   (base-app.css), so there is no edge to rule; and that colour is the
+   page's, the bars at the head and the foot with it, one sheet from top
+   to bottom, on which a field is the card's colour, as in a dialog */
 @media (max-width: 991.98px) {
   :root {
-    --background-nav: var(--paper-nav-phone);
+    --background-nav: var(--paper-bg);
+  }
+
+  body:not([data-page="home"]) {
+    --background-light: var(--paper-card);
+    --background-section: var(--paper-bg);
   }
 
   body:not([data-page="home"]) .card {
@@ -511,13 +512,13 @@ th,
 }
 
 /* A task's circle and the calendar that sets its date are links only in
-   the markup: icons to press, in the muted ink of the table's head, not
-   names */
+   the markup: icons to press, in the soft ink of the circle in the
+   table's head, not names */
 .tasks-table td.tasks-col-checkbox a,
 .tasks-table td.tasks-col-checkbox a:hover,
 .tasks-table td a.empty-date-icon,
 .tasks-table td a.empty-date-icon:hover {
-  color: var(--paper-muted);
+  color: var(--color-muted);
 }
 
 /* A folder is a place to go, not a name in a list: in the ink, as the
