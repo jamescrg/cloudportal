@@ -224,6 +224,12 @@
   white-space: nowrap;
 }
 
+/* The word after the number stands off it here, not by a space in the
+   template, which the formatter takes out */
+.folder-manager-noun {
+  margin-left: 0.25rem;
+}
+
 .folder-manager-action {
   color: var(--color-muted);
   cursor: pointer;
