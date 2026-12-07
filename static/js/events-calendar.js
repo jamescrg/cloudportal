@@ -414,6 +414,9 @@ document.addEventListener("alpine:init", () => {
 
       this.calendar.render();
       this.markOverlays();
+      if (phone && !this.week) {
+        this.turnMonthsBySwipe(calendarEl);
+      }
 
       // Listen for filter changes to refresh calendar
       document.body.addEventListener("eventsChanged", () => {
@@ -423,6 +426,100 @@ document.addEventListener("alpine:init", () => {
       document.body.addEventListener("tasksChanged", () => {
         this.calendar.refetchEvents();
       });
+    },
+
+    // On a phone a swipe across the month's grid turns the month: to the
+    // left for the next, to the right for the one before. It is a swipe
+    // when one finger travels well across and little up or down, and
+    // quickly, so a scroll of the page, a tap on a day and the long press
+    // that picks an entry up are all left as they were. The grid alone
+    // takes it (app-calendar.css leaves the sideways pan to the page
+    // here); the agenda, a list that scrolls, does not.
+    turnMonthsBySwipe(calendarEl) {
+      const FAR = 48;
+      const QUICK = 600;
+      let from = null;
+      calendarEl.addEventListener(
+        "touchstart",
+        (event) => {
+          const onGrid =
+            this.calendar.view.type === "phoneMonth" &&
+            event.touches.length === 1 &&
+            event.target.closest(".fc-daygrid");
+          const touch = event.touches[0];
+          from = onGrid ? { x: touch.clientX, y: touch.clientY, at: Date.now() } : null;
+        },
+        { passive: true },
+      );
+      calendarEl.addEventListener("touchcancel", () => (from = null), { passive: true });
+      calendarEl.addEventListener(
+        "touchend",
+        (event) => {
+          const start = from;
+          from = null;
+          if (!start || event.changedTouches.length !== 1 || event.touches.length) {
+            return;
+          }
+          const touch = event.changedTouches[0];
+          const across = touch.clientX - start.x;
+          const down = touch.clientY - start.y;
+          if (
+            Date.now() - start.at > QUICK ||
+            Math.abs(across) < FAR ||
+            Math.abs(across) < 2 * Math.abs(down)
+          ) {
+            return;
+          }
+          this.slideMonth(calendarEl, across < 0);
+        },
+        { passive: true },
+      );
+    },
+
+    // The month turned by a swipe is seen to go: the grid slides off the
+    // way the finger went, fading, and the next month's comes in from the
+    // other side. Brief, so a run of swipes is not held up, and a swipe
+    // made while one is still turning waits for nothing: it is dropped.
+    // Where the device asks for less motion the month just changes.
+    slideMonth(calendarEl, forward) {
+      const turn = () => (forward ? this.calendar.next() : this.calendar.prev());
+      const grid = calendarEl.querySelector(".fc-view-harness");
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!grid || !grid.animate || still) {
+        turn();
+        return;
+      }
+      if (this.turning) {
+        return;
+      }
+      this.turning = true;
+      calendarEl.classList.add("fc-turning");
+      const off = forward ? "-30%" : "30%";
+      const on = forward ? "30%" : "-30%";
+      const done = () => {
+        this.turning = false;
+        calendarEl.classList.remove("fc-turning");
+      };
+      const out = grid.animate(
+        [
+          { transform: "translateX(0)", opacity: 1 },
+          { transform: `translateX(${off})`, opacity: 0 },
+        ],
+        { duration: 120, easing: "ease-in", fill: "forwards" },
+      );
+      out.finished
+        .then(() => {
+          turn();
+          out.cancel();
+          return grid.animate(
+            [
+              { transform: `translateX(${on})`, opacity: 0 },
+              { transform: "translateX(0)", opacity: 1 },
+            ],
+            { duration: 180, easing: "ease-out" },
+          ).finished;
+        })
+        .then(done, done);
     },
 
     // The home page's calendar card over the calendar's own options: a

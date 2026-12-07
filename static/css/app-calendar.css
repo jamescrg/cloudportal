@@ -1006,6 +1006,18 @@
    each a number with a dot under it when it holds something, the
    weekdays a letter each. Nothing else is drawn in a day; the chosen
    day's entries are listed under the grid. */
+/* A swipe across the grid turns the month (events-calendar.js), so the
+   browser keeps the up and down pan here and leaves the sideways one */
+.fc-phoneMonth-view {
+  touch-action: pan-y;
+}
+
+/* While the month slides off and the next slides on, what is past the
+   calendar's sides is not shown and does not widen the page */
+.fc.fc-turning {
+  overflow-x: clip;
+}
+
 .fc-phoneMonth-view :is(.fc-scrollgrid, th, td) {
   border: 0 !important;
 }
