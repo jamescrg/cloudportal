@@ -182,7 +182,7 @@ def _get_task_list_context(request):
 
     session_key = "tasks_page"
     trigger_key = "tasksChanged"
-    pagination = CustomPaginator(tasks, 20, request, session_key)
+    pagination = CustomPaginator(tasks, 40, request, session_key)
 
     task_list = pagination.get_object_list()
     for task in task_list:
