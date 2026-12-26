@@ -29,26 +29,54 @@
                     Not on Google Calendar. This event was deleted there and kept here, so it will not be posted to Google again.
                 </p>
             {% endif %}
+            {# The dialog in sections that share a name, so opening one folds the others and the dialog stays short: Event, what nearly every event needs, More options, and on an edit Notifications and Guests. A folded section says what it holds. Event is the one open unless the errors to fix are all under More options #}
             <form id="event-form"
                   hx-post="{{ action }}"
                   hx-target="#htmx-modal-container"
-                  class="form-compact event-form">
+                  class="event-sections">
                 {% csrf_token %}
-                {% for field in form %}
-                    {% if field.name not in form.REPEAT_FIELDS and field.name != "scope" %}
-                        <div class="form-group field-{{ field.name }}">
-                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            <div>
-                                {{ field }}
-                                {{ field.errors }}
+                {{ form.non_field_errors }}
+                <details class="form-more event-section"
+                         name="event-sections"
+                         {% if not form.more_open %}open data-open{% endif %}>
+                    <summary>
+                        <i class="icon-chevron-right"></i>Event
+                    </summary>
+                    <div class="form-compact event-form">
+                        {% for field in form.main_fields %}
+                            <div class="form-group field-{{ field.name }}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                <div>
+                                    {{ field }}
+                                    {{ field.errors }}
+                                </div>
                             </div>
-                        </div>
-                    {% endif %}
-                {% endfor %}
-                {% include "components/repeat-fields.html" %}
+                        {% endfor %}
+                    </div>
+                </details>
+                <details class="form-more event-section"
+                         name="event-sections"
+                         {% if form.more_open %}open data-open{% endif %}>
+                    <summary>
+                        <i class="icon-chevron-right"></i>More options
+                        {% if form.more_summary %}<span class="form-more-hint">{{ form.more_summary }}</span>{% endif %}
+                    </summary>
+                    <div class="form-compact event-form">
+                        {% for field in form.more_fields %}
+                            <div class="form-group field-{{ field.name }}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                <div>
+                                    {{ field }}
+                                    {{ field.errors }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                        {% include "components/repeat-fields.html" %}
+                    </div>
+                </details>
             </form>
             {% if edit %}
-                {% include "components/reminders.html" %}
+                {% include "calendar/reminders.html" %}
                 {% include "components/guests.html" %}
             {% endif %}
         </div>

@@ -305,30 +305,97 @@ input[type="file"]::file-selector-button:hover {
   margin-right: 0.25rem;
 }
 
-/* The event form's grid: six columns on a wide screen, so a pair takes
-   half a row each and a trio a third. Description and location have a row
-   each; the date and end date pair up, as do the times; Repeat, Every and
-   Ends share a row, and Last day or Times sits under Ends. A phone has one
-   column. */
+/* The event dialog's sections (Event, More options, and on an edit
+   Notifications and Guests), one open at a time: each is a line that reads
+   as a quiet control, its chevron turning down when it is open, with a
+   rule between it and the section above */
+.form-more > summary {
+  align-items: center;
+  color: var(--color-muted);
+  cursor: pointer;
+  display: inline-flex;
+  gap: 0.5rem;
+  list-style: none;
+  user-select: none;
+}
+
+.form-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.form-more > summary::marker {
+  content: "";
+}
+
+.form-more > summary:hover {
+  color: var(--color-primary);
+}
+
+.form-more > summary > i {
+  display: inline-block;
+  transition: transform 0.15s;
+}
+
+.form-more[open] > summary > i {
+  transform: rotate(90deg);
+}
+
+/* The open section's line reads as its heading */
+.form-more[open] > summary {
+  color: var(--color-primary);
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+/* What a folded section holds, said after its name */
+.form-more-hint {
+  color: var(--color-muted);
+  font-weight: normal;
+}
+
+.form-more[open] > summary > .form-more-hint {
+  display: none;
+}
+
+details.event-section {
+  border-top: solid 1px var(--border-medium);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+.event-sections > details.event-section:first-of-type {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-more > summary > i {
+    transition: none;
+  }
+}
+
+/* The grid inside a section: six columns on a wide screen. Under Event
+   the description has a row, and the date and the two times share the
+   next; under More options the end date stands beside the location, then
+   Repeat, Every and Ends share a row, Last day or Times sits under Ends,
+   and the weekdays have a row. A phone has one column. */
 @media (width >= 768px) {
   .event-form {
     grid-template-columns: repeat(6, 1fr);
   }
 
   .event-form .form-group {
-    grid-column: span 3;
+    grid-column: span 2;
   }
 
   .event-form .field-description,
-  .event-form .field-location,
   .event-form .field-weekdays {
     grid-column: span 6;
   }
 
-  .event-form .field-repeat,
-  .event-form .field-interval,
-  .event-form .field-ends {
-    grid-column: span 2;
+  .event-form .field-location {
+    grid-column: span 4;
   }
 
   .event-form .field-until,

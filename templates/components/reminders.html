@@ -13,49 +13,5 @@ the dialog offers minutes and hours before the dialog is saved.
      class="reminders"
      {% if reminders_url %}hx-get="{{ reminders_url }}" hx-trigger="{{ reminders_watch }}" hx-include="{{ reminders_fields }}" hx-target="this" hx-swap="outerHTML"{% endif %}>
     <h2>Notifications</h2>
-    <ul class="reminder-list">
-        {% for reminder in reminders %}
-            <li>
-                <span>{{ reminder.describe }}</span>
-                <span class="reminder-channel">{{ reminder.get_channel_display }}</span>
-                <button type="button"
-                        class="btn-icon"
-                        title="Remove"
-                        hx-post="{{ reminder.delete_url }}"
-                        hx-include="{{ reminders_fields }}"
-                        hx-target="#reminders"
-                        hx-swap="outerHTML">
-                    <i class="icon-x"></i>
-                </button>
-            </li>
-        {% empty %}
-            <li class="reminder-none">No notifications.</li>
-        {% endfor %}
-    </ul>
-    {% if reminder_form %}
-        <form class="reminder-add"
-              hx-post="{{ reminder_add_url }}"
-              hx-include="{{ reminders_fields }}"
-              hx-target="#reminders"
-              hx-swap="outerHTML">
-            {% csrf_token %}
-            {{ reminder_form.amount }}
-            {{ reminder_form.unit }}
-            <span>before</span>
-            {% if reminder_form.all_day %}
-                <span>at</span>
-                {{ reminder_form.time }}
-            {% endif %}
-            <span>by</span>
-            {{ reminder_form.channel }}
-            <button type="submit" class="btn btn-secondary">Add</button>
-        </form>
-        {{ reminder_form.non_field_errors }}
-        {{ reminder_form.amount.errors }}
-        {{ reminder_form.unit.errors }}
-        {{ reminder_form.time.errors }}
-        {{ reminder_form.channel.errors }}
-    {% elif reminders_note %}
-        <p class="reminder-none">{{ reminders_note }}</p>
-    {% endif %}
+    {% include "components/reminders-body.html" %}
 </div>

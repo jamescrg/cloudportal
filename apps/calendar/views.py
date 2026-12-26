@@ -358,11 +358,12 @@ def events_edit(request, id):
     return render(request, "calendar/form.html", context)
 
 
-def _guests_context(event, guest_form=None):
+def _guests_context(event, guest_form=None, opened=False):
     """The Guests section of the edit form: who is invited and how they
     answered, and the row that invites one (components/guests.html). A
     user with no forwarding address cannot invite: it is the address the
-    answers come back to."""
+    answers come back to. ``opened`` is for a section just changed, which
+    comes back open; the dialog opens with it folded."""
     guests = list(event.guests.all())
     for guest in guests:
         guest.delete_url = reverse("calendar:guest-delete", args=[event.id, guest.id])
@@ -377,6 +378,7 @@ def _guests_context(event, guest_form=None):
         "guest_form": form,
         "guest_add_url": reverse("calendar:guest-add", args=[event.id]),
         "guests_note": note,
+        "guests_open": opened,
     }
 
 
@@ -402,7 +404,9 @@ def guest_add(request, id):
                 "The invitation could not be emailed, so they were not added. "
                 "Try again in a little while.",
             )
-    return render(request, "components/guests.html", _guests_context(event, form))
+    return render(
+        request, "components/guests.html", _guests_context(event, form, opened=True)
+    )
 
 
 @login_required
@@ -415,7 +419,9 @@ def guest_delete(request, id, guest_id):
     if guest is not None:
         invitations.send_cancellation(event, [guest])
         guest.delete()
-    return render(request, "components/guests.html", _guests_context(event))
+    return render(
+        request, "components/guests.html", _guests_context(event, opened=True)
+    )
 
 
 def _timing(event, data):
@@ -425,11 +431,13 @@ def _timing(event, data):
     return dialog_timing(data, event, "date", "start_time")
 
 
-def _reminders_context(event, timing=None, reminder_form=None):
+def _reminders_context(event, timing=None, reminder_form=None, opened=False):
     """The Notifications section of the edit form: the event's reminders
     and the row that adds one (components/reminders.html). The section
     follows the dialog's date and start time: ``timing`` is theirs as
-    (dated, timed), or None for the event's as saved."""
+    (dated, timed), or None for the event's as saved. ``opened`` is for a
+    section just changed, which comes back open; the dialog opens with it
+    folded, and it stays folded when the date or time changes."""
     _, timed = timing or _timing(event, {})
     reminders = list(event.reminders.all())
     for reminder in reminders:
@@ -441,6 +449,7 @@ def _reminders_context(event, timing=None, reminder_form=None):
         "reminders": reminders,
         "reminder_form": reminder_form or ReminderForm(event=event, timed=timed),
         "reminder_add_url": reverse("calendar:reminder-add", args=[event.id]),
+        "reminders_open": opened,
     } | follow_fields(
         reverse("calendar:reminders", args=[event.id]), "id_date", "id_start_time"
     )
@@ -452,7 +461,7 @@ def reminders_section(request, id):
     dialog now has (a change to either fetches it)."""
     event = _event_for_user(id, request.user)
     context = _reminders_context(event, _timing(event, request.GET))
-    return render(request, "components/reminders.html", context)
+    return render(request, "calendar/reminders.html", context)
 
 
 @login_required
@@ -471,8 +480,8 @@ def reminder_add(request, id):
         # On a repeating event it goes on the later occurrences too
         recurrence.add_reminder(event, reminder)
         form = None
-    context = _reminders_context(event, timing, form)
-    return render(request, "components/reminders.html", context)
+    context = _reminders_context(event, timing, form, opened=True)
+    return render(request, "calendar/reminders.html", context)
 
 
 @login_required
@@ -485,8 +494,8 @@ def reminder_delete(request, id, reminder_id):
         reminder.delete()
         # On a repeating event it leaves the later occurrences too
         recurrence.remove_reminder(event, reminder)
-    context = _reminders_context(event, _timing(event, request.POST))
-    return render(request, "components/reminders.html", context)
+    context = _reminders_context(event, _timing(event, request.POST), opened=True)
+    return render(request, "calendar/reminders.html", context)
 
 
 @login_required

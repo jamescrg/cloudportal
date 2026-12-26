@@ -4,10 +4,17 @@ who is invited, with each one's answer, and the row that invites
 another. Like the Notifications section it stands outside the main form
 and every change re-renders it in place. Context: guests (each with a
 delete_url), guest_form (None when the user cannot invite yet),
-guest_add_url, guests_note (why not), event.
+guest_add_url, guests_note (why not), event, guests_open (open once
+something in it was just changed; folded, its line gives the count).
 {% endcomment %}
-<div id="guests" class="guests">
-    <h2>Guests</h2>
+<details id="guests"
+         class="form-more event-section guests"
+         name="event-sections"
+         {% if guests_open %}open data-open{% endif %}>
+    <summary>
+        <i class="icon-chevron-right"></i>Guests
+        {% if guests %}<span class="form-more-hint">{{ guests|length }}</span>{% endif %}
+    </summary>
     <ul class="guest-list">
         {% for guest in guests %}
             <li>
@@ -46,4 +53,4 @@ guest_add_url, guests_note (why not), event.
     {% elif guests_note %}
         <p class="reminder-none">{{ guests_note }}</p>
     {% endif %}
-</div>
+</details>
