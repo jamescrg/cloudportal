@@ -4,7 +4,7 @@ from django.urls import include, path
 from oauth2_provider import views as oauth_views
 from oauth2_provider.urls import metadata_urlpatterns
 
-from accounts import views as account_views
+from accounts import signin, views as account_views
 from apps.api import views as api, weather as api_weather
 from apps.connector import views as connector
 from apps.contacts import views as contacts
@@ -32,6 +32,8 @@ oauth_urlpatterns = metadata_urlpatterns + [
         oauth_views.RevokeTokenView.as_view(),
         name="revoke-token",
     ),
+    # A sibling site (the packing lists) asking who signed in
+    path("oauth/whoami/", signin.whoami, name="whoami"),
 ]
 
 urlpatterns = [

@@ -99,8 +99,17 @@ ANDROID_APPS = {
     WEATHER_ANDROID_CLIENT_ID: WEATHER_ANDROID_REDIRECT_URI,
 }
 
+# The sibling sites that sign in with a CloudPortal account
+# (accounts/signin.py): each an OAuth client made by a migration
+# (accounts/migrations/0054_signin_sites.py), named here by its client id.
+# Such a site may ask for the sign-in scope alone, which tells it who signed
+# in and opens nothing else; no other app may ask for it.
+SIGNIN_SCOPE = "signin"
+SIGNIN_SITES = {"pack"}
+
 OAUTH2_PROVIDER = {
     "SCOPES": {CONNECTOR_SCOPE: "Read and change your tasks and calendar"},
+    "SCOPES_BACKEND_CLASS": "accounts.signin.Scopes",
     "DEFAULT_SCOPES": [CONNECTOR_SCOPE],
     "OIDC_ISS_ENDPOINT": SITE_URL,
     "PKCE_REQUIRED": True,
