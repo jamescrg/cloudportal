@@ -206,3 +206,18 @@ def test_the_discovery_documents_do_not_offer_the_sign_in_scope():
     ):
         data = Client().get(path).json()
         assert data["scopes_supported"] == [settings.CONNECTOR_SCOPE]
+
+
+def test_the_brain_exercises_sign_in_the_same_way(browser, user):
+    """The second sibling site, made by its own migration."""
+    if not Application.objects.filter(client_id="brain").exists():
+        migration = importlib.import_module(
+            "accounts.migrations.0055_signin_site_brain"
+        )
+        migration.add_clients(django_apps, None)
+    callback = "https://brain.cloud-portal.net/oauth"
+    response = authorize(browser, client_id="brain", redirect_uri=callback)
+    assert response.status_code == 302
+    assert response["Location"].startswith(callback + "?")
+    refused = authorize(browser, client_id="brain", redirect_uri=CALLBACK)
+    assert refused.status_code == 400

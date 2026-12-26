@@ -105,7 +105,7 @@ ANDROID_APPS = {
 # Such a site may ask for the sign-in scope alone, which tells it who signed
 # in and opens nothing else; no other app may ask for it.
 SIGNIN_SCOPE = "signin"
-SIGNIN_SITES = {"pack"}
+SIGNIN_SITES = {"pack", "brain"}
 
 OAUTH2_PROVIDER = {
     "SCOPES": {CONNECTOR_SCOPE: "Read and change your tasks and calendar"},
