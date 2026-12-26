@@ -169,7 +169,7 @@ def test_sharing_from_the_site_moves_the_folder_and_its_tasks(
 
 def test_renaming_a_folder_on_the_site(browser, folder):
     settle()
-    browser.post(f"/folders/form/{folder.pk}/tasks", {"name": "Jobs"})
+    browser.post(f"/folders/manage/{folder.pk}/tasks/rename", {"name": "Jobs"})
     assert moved(folder)
 
 
@@ -177,7 +177,7 @@ def test_deleting_a_folder_on_the_site(browser, user, folder):
     task = Task.objects.create(user=user, title="T", folder=folder)
     folder_id = folder.pk
     settle()
-    browser.get(f"/folders/{folder_id}/tasks/delete")
+    browser.post(f"/folders/manage/{folder_id}/tasks/delete")
     assert not Folder.objects.filter(pk=folder_id).exists()
     assert moved(task)
     assert Tombstone.objects.filter(kind="folder", object_id=folder_id).exists()
@@ -190,7 +190,7 @@ def test_leaving_a_shared_folder_on_the_site(user, other_user, folder):
     settle()
     client = Client()
     client.login(username="Nico", password="clawboy")
-    client.get(f"/folders/{folder.pk}/tasks/delete")
+    client.post(f"/folders/manage/{folder.pk}/tasks/delete")
     assert Folder.objects.filter(pk=folder.pk).exists()
     assert moved(folder)
 

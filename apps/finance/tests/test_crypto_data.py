@@ -24,4 +24,4 @@ def test_sort(sample_crypto_data):
     sorted_data = crypto_data.sort(condensed_data)
     assert sorted_data[0]["symbol"] == "BTC"
     sorted_data = crypto_data.sort(condensed_data, "symbol")
-    assert sorted_data[2]["symbol"] == "ETH"
+    assert [asset["symbol"] for asset in sorted_data] == ["BTC", "ETH", "IMX", "MATIC"]
