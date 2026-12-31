@@ -159,8 +159,11 @@ def test_an_occurrence_carries_its_rule(app):
 
 
 def test_a_look_past_the_year_makes_the_occurrences(app, user):
-    create(app, date=iso(timezone.localdate()), repeat={"repeat": "monthly"})
-    far = timezone.localdate() + timedelta(days=500)
+    # From the first of the month, which every month has: one begun on the
+    # 31st has a single occurrence in some windows of two months
+    start = timezone.localdate().replace(day=1)
+    create(app, date=iso(start), repeat={"repeat": "monthly"})
+    far = start + timedelta(days=500)
 
     data = calendar(app, far, far + timedelta(days=62))
 

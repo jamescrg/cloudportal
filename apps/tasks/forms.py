@@ -1,6 +1,6 @@
 from django import forms
 
-from apps.common.forms import ReminderFormBase, RepeatFields
+from apps.common.forms import FormSections, ReminderFormBase, RepeatFields
 from apps.common.recurrence import form_initial
 from config.settings import CustomFormRenderer
 
@@ -8,13 +8,19 @@ from .models import Task, TaskReminder
 from .priority import level_for, levels
 
 
-class TaskForm(RepeatFields, forms.ModelForm):
+class TaskForm(FormSections, RepeatFields, forms.ModelForm):
     """A task, with how it recurs (RepeatFields, counted from its due date,
     or from today for one without)."""
 
     default_renderer = CustomFormRenderer
     use_required_attribute = False
     repeat_start_field = "due_date"
+
+    # The dialog's two sections of fields (tasks/modal-form.html): Task,
+    # what nearly every edit is for, and More options, where the template
+    # puts the folder ahead of these and the repeat after them
+    MAIN_FIELDS = ("title", "due_date", "due_time", "priority")
+    MORE_FIELDS = ("status", "archived")
 
     archived = forms.TypedChoiceField(
         choices=[(False, "No"), (True, "Yes")],
@@ -83,13 +89,19 @@ class TaskForm(RepeatFields, forms.ModelForm):
             if due:
                 self.initial.setdefault("weekdays", [str(due.weekday())])
 
-    def __iter__(self):
-        # The modal lays these out itself (the repeat fields through
-        # components/repeat-fields.html)
-        skip = {"folder", "status", "archived", *self.REPEAT_FIELDS}
-        for field in super().__iter__():
-            if field.name not in skip:
-                yield field
+    @property
+    def more_summary(self):
+        """What More options holds, said on its line while it is folded:
+        Completed and Archived when the task is either, and Repeat when
+        it repeats. The folder goes unsaid, as nearly every task has one."""
+        parts = []
+        if str(self["status"].value()) == "1":
+            parts.append("Completed")
+        if str(self["archived"].value()) == "True":
+            parts.append("Archived")
+        if self["repeat"].value():
+            parts.append(str(self["repeat"].label))
+        return ", ".join(parts)
 
 
 class TaskReminderForm(ReminderFormBase):

@@ -271,15 +271,11 @@ input[type="file"]::file-selector-button:hover {
   margin-bottom: 0.5rem;
 }
 
-/* In a three-column form (the task form): Repeat, Every and Ends share a
+/* In a three-column form (the task dialog's More options, under its
+   row of Folder, Status and Archived): Repeat, Every and Ends share a
    row, the last day or the count sits under Ends, and the weekdays have a
-   row of their own. The task's Folder starts the row after them, with
-   Status and Archived beside it, however much of the repeat shows */
+   row of their own */
 @media (width >= 768px) {
-  .col3 .field-folder {
-    grid-column: 1;
-  }
-
   .col3 .field-until,
   .col3 .field-count {
     grid-column: 3;
@@ -305,10 +301,11 @@ input[type="file"]::file-selector-button:hover {
   margin-right: 0.25rem;
 }
 
-/* The event dialog's sections (Event, More options, and on an edit
-   Notifications and Guests), one open at a time: each is a line that reads
-   as a quiet control, its chevron turning down when it is open, with a
-   rule between it and the section above */
+/* A dialog's sections, one open at a time (the event's: Event, More
+   options, and on an edit Notifications and Guests; the task's: Task, More
+   options and Notifications): each is a line that reads as a quiet
+   control, its chevron turning down when it is open, with a rule between
+   it and the section above */
 .form-more > summary {
   align-items: center;
   color: var(--color-muted);
@@ -357,13 +354,13 @@ input[type="file"]::file-selector-button:hover {
   display: none;
 }
 
-details.event-section {
+details.dialog-section {
   border-top: solid 1px var(--border-medium);
   margin-top: 1rem;
   padding-top: 1rem;
 }
 
-.event-sections > details.event-section:first-of-type {
+.dialog-sections > details.dialog-section:first-of-type {
   border-top: 0;
   margin-top: 0;
   padding-top: 0;

@@ -995,7 +995,7 @@ input[type="radio"]:focus-visible {
 
 .reminders,
 .guests,
-details.event-section {
+details.dialog-section {
   border-top-color: var(--paper-line-soft);
 }
 

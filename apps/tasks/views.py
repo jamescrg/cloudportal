@@ -649,11 +649,13 @@ def _timing(task, data):
     return dialog_timing(data, task, "due_date", "due_time")
 
 
-def _reminders_context(task, timing=None, reminder_form=None):
-    """The Notifications section of the task form (components/reminders.html).
+def _reminders_context(task, timing=None, reminder_form=None, opened=False):
+    """The Notifications section of the task form (tasks/reminders.html).
     A task needs a due date before it can have one. The section follows
     the dialog's due date and time: ``timing`` is theirs as (dated, timed),
-    or None for the task's as saved."""
+    or None for the task's as saved. ``opened`` is for a section just
+    changed, which comes back open; the dialog opens with it folded, and
+    it stays folded when the due date or time changes."""
     dated, timed = timing or _timing(task, {})
     task_reminders = list(task.reminders.all())
     for reminder in task_reminders:
@@ -671,6 +673,7 @@ def _reminders_context(task, timing=None, reminder_form=None):
         "reminder_form": form,
         "reminder_add_url": reverse("tasks-reminder-add", args=[task.id]),
         "reminders_note": note,
+        "reminders_open": opened,
     } | follow_fields(
         reverse("tasks-reminders", args=[task.id]), "id_due_date", "id_due_time"
     )
@@ -682,7 +685,7 @@ def reminders_section(request, id):
     now has (a change to either fetches it)."""
     task = _task_for(request, id)
     context = _reminders_context(task, _timing(task, request.GET))
-    return render(request, "components/reminders.html", context)
+    return render(request, "tasks/reminders.html", context)
 
 
 @login_required
@@ -700,8 +703,8 @@ def reminder_add(request, id):
             task, data["amount"], data["unit"], data["time"], data["channel"]
         )
         form = None
-    context = _reminders_context(task, timing, form)
-    return render(request, "components/reminders.html", context)
+    context = _reminders_context(task, timing, form, opened=True)
+    return render(request, "tasks/reminders.html", context)
 
 
 @login_required
@@ -710,8 +713,8 @@ def reminder_delete(request, id, reminder_id):
     """Remove a notification from the task and re-render the section."""
     task = _task_for(request, id)
     reminders.remove_reminder(task, reminder_id)
-    context = _reminders_context(task, _timing(task, request.POST))
-    return render(request, "components/reminders.html", context)
+    context = _reminders_context(task, _timing(task, request.POST), opened=True)
+    return render(request, "tasks/reminders.html", context)
 
 
 def complete_task(task, user, day=None):

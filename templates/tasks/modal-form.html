@@ -19,83 +19,68 @@
                     <i class="icon-repeat"></i> {{ task.repeat_summary }}
                 </p>
             {% endif %}
+            {# The dialog in sections that share a name, so opening one folds the others and the dialog stays short: Task, what nearly every edit is for, More options, and Notifications. A folded section says what it holds. Task is the one open unless the errors to fix are all under More options #}
             <form id="task-form"
                   hx-post="{{ action }}"
                   hx-target="#htmx-modal-container"
-                  class="form-compact col3">
+                  class="dialog-sections">
                 {% csrf_token %}
-                {{ form }}
-                {% include "components/repeat-fields.html" %}
-                <div class="form-group field-folder">
-                    <label for="id_folder">Folder</label>
-                    <div>
-                        <select id="id_folder" name="folder">
-                            <option value="">---------</option>
-                            {% for folder in folders %}
-                                <option value="{{ folder.id }}"
-                                        {% if task and task.folder_id == folder.id %}selected{% endif %}>
-                                    {{ folder.name }}
-                                </option>
-                            {% endfor %}
-                        </select>
+                {{ form.non_field_errors }}
+                <details class="form-more dialog-section"
+                         name="task-sections"
+                         {% if not form.more_open %}open data-open{% endif %}>
+                    <summary>
+                        <i class="icon-chevron-right"></i>Task
+                    </summary>
+                    <div class="form-compact col3">
+                        {% for field in form.main_fields %}
+                            <div class="form-group field-{{ field.name }}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                <div>
+                                    {{ field }}
+                                    {{ field.errors }}
+                                </div>
+                            </div>
+                        {% endfor %}
                     </div>
-                </div>
-                {% comment %}
-                Status and Archived are each one of two, so a switch: it sets
-                the hidden field beside it to what the form's select would
-                have sent (0 or 1, False or True).
-                {% endcomment %}
-                {% with on=form.status.value|stringformat:"s" %}
-                    <div class="form-group" x-data="{ on: '{{ on }}' === '1' }">
-                        <label for="id_status">Status</label>
-                        <div class="switch-field">
-                            <input type="hidden"
-                                   name="status"
-                                   :value="on ? '1' : '0'"
-                                   value="{% if on == '1' %}1{% else %}0{% endif %}">
-                            <button type="button"
-                                    id="id_status"
-                                    class="switch{% if on == '1' %} is-on{% endif %}"
-                                    role="switch"
-                                    aria-checked="{% if on == '1' %}true{% else %}false{% endif %}"
-                                    :class="{ 'is-on': on }"
-                                    :aria-checked="on.toString()"
-                                    @click="on = !on">
-                                <span class="switch-knob"></span>
-                            </button>
-                            <span x-text="on ? 'Completed' : 'Pending'">
-                                {% if on == '1' %}
-                                    Completed
-                                {% else %}
-                                    Pending
-                                {% endif %}
-                            </span>
+                </details>
+                <details class="form-more dialog-section"
+                         name="task-sections"
+                         {% if form.more_open %}open data-open{% endif %}>
+                    <summary>
+                        <i class="icon-chevron-right"></i>More options
+                        {% if form.more_summary %}<span class="form-more-hint">{{ form.more_summary }}</span>{% endif %}
+                    </summary>
+                    <div class="form-compact col3">
+                        <div class="form-group field-folder">
+                            <label for="id_folder">Folder</label>
+                            <div>
+                                <select id="id_folder" name="folder">
+                                    <option value="">---------</option>
+                                    {% for folder in folders %}
+                                        <option value="{{ folder.id }}"
+                                                {% if task and task.folder_id == folder.id %}selected{% endif %}>
+                                            {{ folder.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                {{ form.folder.errors }}
+                            </div>
                         </div>
+                        {% for field in form.more_fields %}
+                            <div class="form-group field-{{ field.name }}">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                <div>
+                                    {{ field }}
+                                    {{ field.errors }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                        {% include "components/repeat-fields.html" %}
                     </div>
-                {% endwith %}
-                {% with on=form.archived.value|stringformat:"s" %}
-                    <div class="form-group" x-data="{ on: '{{ on }}' === 'True' }">
-                        <label for="id_archived">Archived</label>
-                        <div class="switch-field">
-                            <input type="hidden"
-                                   name="archived"
-                                   :value="on ? 'True' : 'False'"
-                                   value="{% if on == 'True' %}True{% else %}False{% endif %}">
-                            <button type="button"
-                                    id="id_archived"
-                                    class="switch{% if on == 'True' %} is-on{% endif %}"
-                                    role="switch"
-                                    aria-checked="{% if on == 'True' %}true{% else %}false{% endif %}"
-                                    :class="{ 'is-on': on }"
-                                    :aria-checked="on.toString()"
-                                    @click="on = !on">
-                                <span class="switch-knob"></span>
-                            </button>
-                        </div>
-                    </div>
-                {% endwith %}
+                </details>
             </form>
-            {% include "components/reminders.html" %}
+            {% include "tasks/reminders.html" %}
         </div>
         <div class="modal-footer">
             {% if edit %}

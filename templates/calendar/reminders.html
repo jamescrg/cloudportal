@@ -1,11 +1,11 @@
 {% comment %}
-The Notifications section of the Edit Event dialog: components/reminders.html
-as one of the dialog's sections (calendar/form.html), folded until it is
-opened, its line giving the count. It has that template's context, and
-reminders_open: open once something in it was just changed.
+The Notifications section of the Edit Event dialog, one of the dialog's
+sections (calendar/form.html): folded until it is opened, its line giving
+the count. Its context is described in components/reminders-body.html,
+with reminders_open: open once something in it was just changed.
 {% endcomment %}
 <details id="reminders"
-         class="form-more event-section reminders"
+         class="form-more dialog-section reminders"
          name="event-sections"
          {% if reminders_open %}open data-open{% endif %}
          {% if reminders_url %}hx-get="{{ reminders_url }}" hx-trigger="{{ reminders_watch }}" hx-include="{{ reminders_fields }}" hx-target="this" hx-swap="outerHTML"{% endif %}>

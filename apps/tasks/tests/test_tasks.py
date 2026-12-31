@@ -180,13 +180,21 @@ def test_form_priority_by_level(client, task):
         (8, "Low"),
         (10, "Lowest"),
     ]
-    assert 'name="status"' in response.content.decode()
-    assert 'role="switch"' in response.content.decode()
 
 
-def test_form_switches_submit(client, task):
-    """Status and Archived, switches in the dialog, send what the selects
-    did: 1 for Completed and True for archived."""
+def test_status_and_archived_are_selects(client, task):
+    """Status and Archived are chosen from selects in the dialog, where
+    each was a switch."""
+    html = client.get(f"/tasks/{task.id}/form").content.decode()
+    assert '<select name="status"' in html
+    assert '<select name="archived"' in html
+    assert 'role="switch"' not in html
+    for choice in ("Pending", "Completed"):
+        assert f">{choice}</option>" in html
+
+
+def test_status_and_archived_are_saved(client, task):
+    """The selects send 1 for Completed and True for archived."""
     data = {"title": task.title, "priority": 5, "status": "1", "archived": "True"}
     response = client.post(f"/tasks/{task.id}/form", data)
     assert response.status_code == 204

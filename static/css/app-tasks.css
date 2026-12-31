@@ -706,14 +706,6 @@ th.tasks-col-priority .btn-sort.active {
   }
 }
 
-/* ------------------------------------------------------------------------- */
-/* task edit form */
-/* ------------------------------------------------------------------------- */
-
-#id_folder {
-  max-width: 18.75rem;
-}
-
 .tasks-delete,
 .tasks-delete:hover {
   color: var(--urgent);

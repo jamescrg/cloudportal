@@ -8,7 +8,7 @@ from apps.common.recurrence import REPEAT_CHOICES, pattern_for
 
 def dialog_timing(data, saved, date_field, time_field):
     """What a notification counts from, as the dialog has it now: (dated,
-    timed), for ReminderFormBase and components/reminders.html.
+    timed), for ReminderFormBase and components/reminders-body.html.
 
     The Notifications section stands outside the main form and saves on its
     own, so it follows the form's date and time fields as the user changes
@@ -24,7 +24,7 @@ def dialog_timing(data, saved, date_field, time_field):
 
 
 def follow_fields(url, *field_ids):
-    """Context for components/reminders.html to follow the dialog's date and
+    """Context for a Notifications section to follow the dialog's date and
     time fields: it is fetched again from ``url`` when one changes, and sends
     them with every request (see dialog_timing)."""
     return {
@@ -32,6 +32,35 @@ def follow_fields(url, *field_ids):
         "reminders_fields": ", ".join(f"#{i}" for i in field_ids),
         "reminders_watch": ", ".join(f"change from:#{i}" for i in field_ids),
     }
+
+
+class FormSections:
+    """A dialog laid out in sections, one open at a time (calendar/form.html,
+    tasks/modal-form.html): the first holds what is nearly always filled
+    (MAIN_FIELDS) and More options the fields seldom touched (MORE_FIELDS,
+    with whatever else the dialog's template puts there). The form says
+    what its folded More options holds in a ``more_summary`` of its own."""
+
+    MAIN_FIELDS = ()
+    MORE_FIELDS = ()
+
+    @property
+    def main_fields(self):
+        return [self[name] for name in self.MAIN_FIELDS]
+
+    @property
+    def more_fields(self):
+        return [self[name] for name in self.MORE_FIELDS]
+
+    @property
+    def more_open(self):
+        """Whether More options is the section open, in place of the
+        first: only when there are errors to fix and all of them are in
+        it. One section is open at a time."""
+        fields = [name for name in self.errors if name in self.fields]
+        if not fields:
+            return False
+        return all(name not in self.MAIN_FIELDS for name in fields)
 
 
 class ReminderFormBase(forms.ModelForm):

@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
-from apps.common.forms import ReminderFormBase, RepeatFields
+from apps.common.forms import FormSections, ReminderFormBase, RepeatFields
 
 from .models import Event, EventGuest, EventReminder
 
@@ -15,7 +15,7 @@ SCOPE_CHOICES = [
 DESCRIPTION_MAX_LENGTH = Event._meta.get_field("description").max_length
 
 
-class EventForm(RepeatFields, forms.ModelForm):
+class EventForm(FormSections, RepeatFields, forms.ModelForm):
     """An event, with how it repeats (RepeatFields) and, on an occurrence of
     a repeating event, which occurrences a save or a delete reaches."""
 
@@ -72,24 +72,6 @@ class EventForm(RepeatFields, forms.ModelForm):
     # nearly every event needs, and More options, the fields seldom filled
     MAIN_FIELDS = ("description", "date", "start_time", "end_time")
     MORE_FIELDS = ("end_date", "location")
-
-    @property
-    def main_fields(self):
-        return [self[name] for name in self.MAIN_FIELDS]
-
-    @property
-    def more_fields(self):
-        return [self[name] for name in self.MORE_FIELDS]
-
-    @property
-    def more_open(self):
-        """Whether More options is the section open, in place of Event:
-        only when there are errors to fix and all of them are in it. One
-        section is open at a time."""
-        fields = [name for name in self.errors if name in self.fields]
-        if not fields:
-            return False
-        return all(name not in self.MAIN_FIELDS for name in fields)
 
     @property
     def more_summary(self):

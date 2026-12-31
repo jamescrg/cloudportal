@@ -33,10 +33,10 @@
             <form id="event-form"
                   hx-post="{{ action }}"
                   hx-target="#htmx-modal-container"
-                  class="event-sections">
+                  class="dialog-sections">
                 {% csrf_token %}
                 {{ form.non_field_errors }}
-                <details class="form-more event-section"
+                <details class="form-more dialog-section"
                          name="event-sections"
                          {% if not form.more_open %}open data-open{% endif %}>
                     <summary>
@@ -54,7 +54,7 @@
                         {% endfor %}
                     </div>
                 </details>
-                <details class="form-more event-section"
+                <details class="form-more dialog-section"
                          name="event-sections"
                          {% if form.more_open %}open data-open{% endif %}>
                     <summary>

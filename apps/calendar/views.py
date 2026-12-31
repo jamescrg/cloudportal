@@ -433,7 +433,7 @@ def _timing(event, data):
 
 def _reminders_context(event, timing=None, reminder_form=None, opened=False):
     """The Notifications section of the edit form: the event's reminders
-    and the row that adds one (components/reminders.html). The section
+    and the row that adds one (calendar/reminders.html). The section
     follows the dialog's date and start time: ``timing`` is theirs as
     (dated, timed), or None for the event's as saved. ``opened`` is for a
     section just changed, which comes back open; the dialog opens with it
