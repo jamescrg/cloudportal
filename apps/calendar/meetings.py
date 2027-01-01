@@ -53,7 +53,9 @@ def _host(url):
 def is_meeting_url(url):
     """Whether the link is one of the meeting services'."""
     host = _host(url)
-    return any(host == suffix or host.endswith("." + suffix) for suffix in MEETING_HOSTS)
+    return any(
+        host == suffix or host.endswith("." + suffix) for suffix in MEETING_HOSTS
+    )
 
 
 def urls_in(text):
@@ -104,6 +106,17 @@ def meeting_text(event):
     if event.details:
         lines.append(event.details)
     return "\n\n".join(lines)
+
+
+def split_join_line(text):
+    """The "Join: <link>" line meeting_text writes first, taken back off a
+    text that went out and has come home: (the link, the rest), or ("",
+    the text) when it does not start with one."""
+    first, _, rest = text.partition("\n")
+    label, _, link = first.partition(" ")
+    if label == "Join:" and is_link_only(link):
+        return link.strip(), rest.strip()
+    return "", text
 
 
 # --- in invitations ---------------------------------------------------------
@@ -170,6 +183,6 @@ def invitation_organizer(vevent):
         return "", ""
     email = str(organizer).strip()
     if email.lower().startswith("mailto:"):
-        email = email[len("mailto:") :]
+        email = email.partition(":")[2]
     name = str(getattr(organizer, "params", {}).get("CN", "") or "").strip()
     return name, email.strip()

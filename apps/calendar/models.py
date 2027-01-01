@@ -160,6 +160,9 @@ class Event(TimestampMixin, models.Model):
     # blank for an event made here
     organizer_name = models.CharField(max_length=255, blank=True, default="")
     organizer_email = models.EmailField(blank=True, default="")
+    # With Fastmail as the calendar synced with, the same two fields hold
+    # the event's place there: its file's name, and for one occurrence of a
+    # repeating event there the occurrence after a # (apps.calendar.fastmail)
     google_id = models.CharField(max_length=255, blank=True, null=True)
     # When this event was last successfully pushed to Google Calendar. NULL means
     # never pushed. The push is needed whenever this is NULL or older than
@@ -313,12 +316,16 @@ class EventReminder(ReminderMixin):
 
 
 class CalendarSyncState(models.Model):
-    """The Google Calendar sync token a user's incremental sync continues from."""
+    """Where a user's sync with their other calendar stands: for Google the
+    token its incremental sync continues from, for Fastmail what the
+    calendar held when it was last read (``resources``: each event file's
+    etag, which of them repeat, and the day those were last laid out)."""
 
     user = models.OneToOneField(
         CustomUser, on_delete=models.CASCADE, related_name="calendar_sync_state"
     )
     sync_token = models.TextField(null=True, blank=True)
+    resources = models.JSONField(default=dict, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
     last_sync_at = models.DateTimeField(auto_now=True)
 

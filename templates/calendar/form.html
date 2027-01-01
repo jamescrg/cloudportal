@@ -14,9 +14,9 @@
             </a>
         </div>
         <div class="modal-body">
-            {% if sync_on and not google_connected %}
+            {% if sync_on and not sync_connected %}
                 <p class="event-note">
-                    Google Calendar sync is on, but no Google account is connected. The event will be kept here only until one is connected in Settings.
+                    Calendar sync is on, but {{ sync_name }} is not connected. The event will be kept here only until it is connected in Settings.
                 </p>
             {% endif %}
             {% if edit and event.series %}
@@ -26,7 +26,7 @@
             {% endif %}
             {% if edit and event.detached_from_google %}
                 <p class="event-note">
-                    Not on Google Calendar. This event was deleted there and kept here, so it will not be posted to Google again.
+                    Not on {{ sync_name }}. This event was deleted there and kept here, so it will not be posted there again.
                 </p>
             {% endif %}
             {% if edit and event.organizer_email %}

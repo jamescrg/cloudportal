@@ -333,8 +333,8 @@ def _event_changes(args):
 
 def _sync_note(result):
     return {
-        "ok": "Saved, and copied to Google Calendar.",
-        "failed": "Saved; the copy to Google Calendar failed and will be retried.",
+        "ok": "Saved, and copied to the calendar it syncs with.",
+        "failed": "Saved; the copy to the synced calendar failed and will be retried.",
     }.get(result)
 
 
@@ -599,7 +599,8 @@ TOOLS = [
             "Add an event to the user's calendar. Without a start_time it is "
             "all day; with a start_time and no end_time it runs an hour. "
             "end_date is for an event over several days. It is copied to "
-            "Google Calendar when the user has it connected."
+            "the calendar the user syncs with (Google Calendar or Fastmail), "
+            "when one is connected."
         ),
         "inputSchema": _schema(
             {

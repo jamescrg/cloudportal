@@ -71,7 +71,7 @@ def test_turning_sync_off_does_not_reconcile(client, user, monkeypatch):
 
 
 def test_the_form_notes_a_missing_account_only_when_sync_is_on(client, user):
-    note = "no Google account is connected"
+    note = "Google Calendar is not connected"
 
     assert note not in client.get(reverse("calendar:add")).content.decode()
 

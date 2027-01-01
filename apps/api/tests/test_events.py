@@ -798,7 +798,7 @@ def test_a_deleted_event_leaves_google_after_the_op_commits(
     event = make(user, google_id="google-1")
     removed = []
     monkeypatch.setattr(
-        op_types.google,
+        op_types.calendar_sync.google,
         "delete_event_by_id",
         lambda user, google_id: removed.append(google_id) or True,
     )
@@ -820,7 +820,9 @@ def test_a_delete_google_refuses_stays_queued(
     user.save()
     event = make(user, google_id="google-1")
     monkeypatch.setattr(
-        op_types.google, "delete_event_by_id", lambda user, google_id: False
+        op_types.calendar_sync.google,
+        "delete_event_by_id",
+        lambda user, google_id: False,
     )
 
     with django_capture_on_commit_callbacks(execute=True):

@@ -305,19 +305,10 @@ def _local(value, zone):
     return value
 
 
-def parse_invitation(text, zone=None):
-    """The first event in iCalendar text, read in the zone (the user's),
-    or None when there is none."""
-    zone = zone if is_zone(zone) else settings.TIME_ZONE
-    calendar = Calendar.from_ical(text)
-    events = list(calendar.walk("VEVENT"))
-    if not events:
-        return None
-    vevent = events[0]
-
-    method = str(calendar.get("METHOD", "")).upper()
-    status = str(vevent.get("STATUS", "")).upper()
-
+def vevent_times(vevent, zone):
+    """When a VEVENT is, as an event holds it in the zone: (date, end_date,
+    start_time, end_time). The end date is set only for one over several
+    days, and the times only for a timed one."""
     start = _local(vevent.get("DTSTART").dt, zone)
     end_property = vevent.get("DTEND")
     end = _local(end_property.dt, zone) if end_property is not None else None
@@ -341,6 +332,23 @@ def parse_invitation(text, zone=None):
             last = end - timedelta(days=1)
             if last > event_date:
                 end_date = last
+    return event_date, end_date, start_time, end_time
+
+
+def parse_invitation(text, zone=None):
+    """The first event in iCalendar text, read in the zone (the user's),
+    or None when there is none."""
+    zone = zone if is_zone(zone) else settings.TIME_ZONE
+    calendar = Calendar.from_ical(text)
+    events = list(calendar.walk("VEVENT"))
+    if not events:
+        return None
+    vevent = events[0]
+
+    method = str(calendar.get("METHOD", "")).upper()
+    status = str(vevent.get("STATUS", "")).upper()
+
+    event_date, end_date, start_time, end_time = vevent_times(vevent, zone)
 
     meeting_url, location, details = meetings.invitation_meeting(vevent)
     organizer_name, organizer_email = meetings.invitation_organizer(vevent)

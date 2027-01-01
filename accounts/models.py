@@ -102,6 +102,18 @@ class CustomUser(AbstractUser):
     # Whether the calendar syncs with Google Calendar. Separate from linking
     # a Google account, which contacts and the home page also use.
     calendar_sync = models.BooleanField(default=False)
+    # Which calendar it syncs with when sync is on: one or the other, never
+    # both, so an event is never sent to two calendars that may themselves
+    # be joined
+    SYNC_GOOGLE, SYNC_FASTMAIL = "google", "fastmail"
+    SYNC_CHOICES = ((SYNC_GOOGLE, "Google Calendar"), (SYNC_FASTMAIL, "Fastmail"))
+    calendar_sync_with = models.CharField(
+        max_length=10, choices=SYNC_CHOICES, default=SYNC_GOOGLE
+    )
+    # The Fastmail account the calendar syncs with (apps.calendar.fastmail):
+    # JSON of its username, an app password made for CalDAV, and the
+    # calendar chosen, by its address and name. Blank until one is connected.
+    fastmail_credentials = models.TextField(blank=True, default="")
     # Where the user is now, as their browser reports it on each page load.
     # Times they type are read in this zone, and the list and notifications
     # are shown and sent in it.

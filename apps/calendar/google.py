@@ -47,8 +47,13 @@ def best_effort(default):
 
 def check_credentials(user):
     """Whether the user's events sync with Google Calendar: sync is turned
-    on in Settings and a Google account is connected."""
-    return bool(user.calendar_sync and user.google_credentials)
+    on in Settings, Google is the calendar chosen, and a Google account is
+    connected."""
+    return bool(
+        user.calendar_sync
+        and user.calendar_sync_with == "google"
+        and user.google_credentials
+    )
 
 
 def build_service(user):
@@ -401,10 +406,8 @@ def _google_meeting(google_event, location):
             break
     url = url or google_event.get("hangoutLink") or ""
 
-    first, _, rest = description.partition("\n")
-    if first.startswith("Join: ") and meetings.is_link_only(first[len("Join: ") :]):
-        url = url or first[len("Join: ") :].strip()
-        description = rest.strip()
+    joined, description = meetings.split_join_line(description)
+    url = url or joined
     if not url:
         url = meetings.find_meeting_url(location) or meetings.find_meeting_url(
             description

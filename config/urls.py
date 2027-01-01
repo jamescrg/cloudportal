@@ -352,6 +352,11 @@ urlpatterns = [
         settings.calendar_options,
         name="settings-calendar-options",
     ),
+    path(
+        "settings/calendar/fastmail",
+        settings.calendar_fastmail,
+        name="settings-calendar-fastmail",
+    ),
     path("settings/time-zone", settings.time_zone, name="settings-time-zone"),
     path(
         "settings/calendar/forward-from",

@@ -14,7 +14,8 @@ from django.views.decorators.http import require_POST
 
 from accounts import totp
 from accounts.models import NAV_ICONS
-from apps.calendar import invitations, kosmos, sync as calendar_sync
+from apps.calendar import caldav, fastmail, invitations, kosmos, sync as calendar_sync
+from apps.calendar.models import CalendarSyncState
 from apps.common import notify
 from apps.finance.forms import CryptoSymbolForm, SecuritiesSymbolForm
 from apps.finance.models import CryptoSymbol, SecuritiesSymbol
@@ -630,10 +631,34 @@ def time_zone(request):
     return HttpResponse(status=204)
 
 
+def _fastmail_context(user):
+    """The Fastmail account as the Calendar tab shows it, its password
+    left out: the username, the calendars the account has (each marked
+    when chosen), and which is the main one."""
+    found = fastmail.credentials(user)
+    chosen = fastmail.calendar_urls(user)
+    offered = [
+        {"url": c["url"], "name": c["name"], "chosen": c["url"] in chosen}
+        for c in found.get("offered") or []
+    ]
+    return {
+        "username": found.get("username", ""),
+        "offered": offered,
+        "main": chosen[0] if chosen else "",
+        "connected": bool(chosen),
+    }
+
+
 def _calendar_context(request, **extra):
+    user = request.user
+    state = CalendarSyncState.objects.filter(user=user).first()
     return {
         "page": "settings",
         "subapp": "calendar",
+        "fastmail": _fastmail_context(user),
+        "fastmail_error": request.session.pop("fastmail_error", ""),
+        "sync_connected": calendar_sync.is_connected(user),
+        "last_sync_at": state.last_sync_at if state else None,
         "calendar_address": invitations.calendar_address(),
         "inbound_address": invitations.inbound_address(request.user),
         "kosmos_test": request.session.pop("kosmos_test", ""),
@@ -648,6 +673,98 @@ def calendar_settings_index(request):
     return render(request, "settings/calendar.html", _calendar_context(request))
 
 
+def _start_sync(user):
+    """Adopt the events kept here, as sync is turned on or an account
+    connected: with Google now; with Fastmail in the background, as its
+    first look at the calendars comes first and may take a while."""
+    if user.calendar_sync_with == fastmail.FASTMAIL:
+        if fastmail.check_credentials(user):
+            calendar_sync.sync_soon(user)
+    else:
+        calendar_sync.reconcile(user)
+
+
+@login_required
+@require_POST
+def calendar_fastmail(request):
+    """Connect a Fastmail account, choose which of its calendars sync, or
+    disconnect it.
+
+    connect: the username and an app password are tried against Fastmail,
+    and the calendars found are offered; the first is chosen, as the main
+    one, until the user says otherwise. choose: the calendars ticked sync,
+    new events going to the main one; one unticked stops syncing, and what
+    came from it leaves here. disconnect: the account is forgotten and the
+    sync starts afresh."""
+    user = request.user
+    action = request.POST.get("action")
+    found = fastmail.credentials(user)
+
+    if action == "connect":
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "").replace(" ", "")
+        error = ""
+        if not username or not password:
+            error = "Enter your Fastmail address and an app password."
+        else:
+            try:
+                offered = fastmail.find_calendars(username, password)
+            except caldav.Unauthorized:
+                error = (
+                    "Fastmail did not take that address and password. Use an "
+                    "app password made for calendars (CalDAV), not the one "
+                    "you sign in with."
+                )
+            except caldav.CalDAVError:
+                error = "Fastmail could not be reached. Try again in a little while."
+            else:
+                if not offered:
+                    error = "That account has no calendars."
+        if error:
+            request.session["fastmail_error"] = error
+            return redirect("settings-calendar")
+        if fastmail.is_connected(user):
+            calendar_sync.forget_remote(user)
+        user.fastmail_credentials = json.dumps(
+            {
+                "username": username,
+                "password": password,
+                "offered": offered,
+                "calendars": offered[:1],
+            }
+        )
+        user.save(update_fields=["fastmail_credentials"])
+        if user.calendar_sync:
+            _start_sync(user)
+
+    elif action == "choose" and found.get("offered"):
+        ticked = set(request.POST.getlist("calendars"))
+        main = request.POST.get("main", "")
+        chosen = [c for c in found["offered"] if c["url"] in ticked or c["url"] == main]
+        if not chosen:
+            request.session["fastmail_error"] = "Choose at least one calendar."
+            return redirect("settings-calendar")
+        # the main one first: events made here go to it
+        chosen.sort(key=lambda c: c["url"] != main)
+        kept = {c["url"] for c in chosen}
+        dropped = [url for url in fastmail.calendar_urls(user) if url not in kept]
+        found["calendars"] = chosen
+        user.fastmail_credentials = json.dumps(found)
+        user.save(update_fields=["fastmail_credentials"])
+        if dropped:
+            fastmail.drop_calendars(user, dropped)
+        if user.calendar_sync:
+            _start_sync(user)
+
+    elif action == "disconnect":
+        if user.calendar_sync_with == fastmail.FASTMAIL:
+            calendar_sync.forget_remote(user)
+        user.fastmail_credentials = ""
+        user.save(update_fields=["fastmail_credentials"])
+
+    return redirect("settings-calendar")
+
+
 @login_required
 def calendar_options(request, option, value):
     """Set calendar-related options on the user."""
@@ -656,9 +773,19 @@ def calendar_options(request, option, value):
         user.calendar_sync = value == "on"
         user.save(update_fields=["calendar_sync"])
         # Turning sync on adopts the events kept here so far, as connecting
-        # a Google account does.
+        # an account does.
         if user.calendar_sync:
-            calendar_sync.reconcile(user)
+            _start_sync(user)
+    # Which calendar to sync with: one or the other. A change starts
+    # afresh, so nothing is sent to the new one as if it were the old
+    # (asked for by a form alone: it is not a change a stray link may make)
+    posted = request.method == "POST" and option == "sync_with"
+    if posted and value in dict(user.SYNC_CHOICES) and value != user.calendar_sync_with:
+        calendar_sync.forget_remote(user)
+        user.calendar_sync_with = value
+        user.save(update_fields=["calendar_sync_with"])
+        if user.calendar_sync:
+            _start_sync(user)
     # The older forwarding address, one of the user's own, retired; the
     # calendar address took its place
     if option == "inbound_address" and value == "clear":

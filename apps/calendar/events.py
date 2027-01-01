@@ -164,6 +164,9 @@ def get_table_data(request):
         "session_key": PAGINATION_KEY,
         "trigger_key": TRIGGER_KEY,
         "objects": event_list,
+        # the calendar the events sync with, for "Not on ..." beside one
+        # that was deleted there and kept here
+        "sync_name": request.user.get_calendar_sync_with_display(),
         "current_order": current_order(filter),
         "sort_desc": sort_descending(filter),
     }

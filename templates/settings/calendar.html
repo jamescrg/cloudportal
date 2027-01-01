@@ -16,10 +16,10 @@
     </div>
     <div class="card">
         <div class="card-title">
-            <h1>Google Calendar Sync</h1>
+            <h1>Calendar Sync</h1>
         </div>
         <p class="card-text">
-            When sync is on, events saved here are posted to the connected Google account's calendar, and changes made on Google are pulled back. When it is off, the calendar is kept here only.
+            When sync is on, events saved here are posted to your other calendar, and changes made there are pulled back. When it is off, the calendar is kept here only. It syncs with Google Calendar or with Fastmail, one or the other: changing between them starts afresh, and everything kept here is sent to the one chosen.
         </p>
         <table class="options">
             <tr>
@@ -27,14 +27,127 @@
                 <td class="setting-control">
                     {% url 'settings-calendar-options' option='google_sync' value='on' as url_on %}
                     {% url 'settings-calendar-options' option='google_sync' value='off' as url_off %}
-                    {% include "components/setting-switch.html" with on=user.calendar_sync url_on=url_on url_off=url_off label="Google Calendar sync" %}
+                    {% include "components/setting-switch.html" with on=user.calendar_sync url_on=url_on url_off=url_off label="Calendar sync" %}
                 </td>
             </tr>
+            <tr>
+                <td class="setting-label">Sync with</td>
+                <td class="setting-control">
+                    <div class="sync-with" role="group" aria-label="Sync with">
+                        {% for value, name in user.SYNC_CHOICES %}
+                            {% if value == user.calendar_sync_with %}
+                                <span class="btn btn-secondary active" aria-current="true">{{ name }}</span>
+                            {% else %}
+                                <form method="post"
+                                      action="{% url 'settings-calendar-options' option='sync_with' value=value %}"
+                                      onsubmit="return confirm('Sync with {{ name }} instead? The sync starts afresh: every event kept here is sent to {{ name }}.')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-secondary">{{ name }}</button>
+                                </form>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </td>
+            </tr>
+            {% if last_sync_at and user.calendar_sync and sync_connected %}
+                <tr>
+                    <td class="setting-label">Last synced</td>
+                    <td class="setting-control">{{ last_sync_at|date:"M j, g:i A" }}</td>
+                </tr>
+            {% endif %}
         </table>
-        {% if user.calendar_sync and not user.google_credentials %}
-            <p class="card-text">
-                Sync is on, but no Google account is connected. <a href="{% url 'settings-google' %}">Connect one</a> to start syncing.
-            </p>
+        {% if user.calendar_sync_with == "google" %}
+            {% if user.calendar_sync and not user.google_credentials %}
+                <p class="card-text">
+                    Sync is on, but no Google account is connected. <a href="{% url 'settings-google' %}">Connect one</a> to start syncing.
+                </p>
+            {% endif %}
+        {% else %}
+            {% if fastmail_error %}<p class="setting-error">{{ fastmail_error }}</p>{% endif %}
+            {% if fastmail.username %}
+                <p class="card-text">
+                    Connected to Fastmail as <strong>{{ fastmail.username }}</strong>. Tick the calendars to sync. Events made here go to the main one; a calendar unticked stops syncing, and what came from it leaves here while staying on Fastmail.
+                </p>
+                <form method="post"
+                      action="{% url 'settings-calendar-fastmail' %}"
+                      class="fastmail-calendars">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="choose">
+                    <table class="options">
+                        <tr>
+                            <th class="setting-label">Calendar</th>
+                            <th>Sync</th>
+                            <th>Main</th>
+                        </tr>
+                        {% for calendar in fastmail.offered %}
+                            <tr>
+                                <td class="setting-label">
+                                    <label for="id_fastmail_calendar_{{ forloop.counter }}">{{ calendar.name }}</label>
+                                </td>
+                                <td>
+                                    <input type="checkbox"
+                                           id="id_fastmail_calendar_{{ forloop.counter }}"
+                                           name="calendars"
+                                           value="{{ calendar.url }}"
+                                           {% if calendar.chosen %}checked{% endif %}>
+                                </td>
+                                <td>
+                                    <input type="radio"
+                                           name="main"
+                                           value="{{ calendar.url }}"
+                                           aria-label="{{ calendar.name }} is the main calendar"
+                                           {% if calendar.url == fastmail.main %}checked{% endif %}>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </table>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </form>
+                <form method="post" action="{% url 'settings-calendar-fastmail' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="disconnect">
+                    <button type="submit"
+                            class="btn btn-secondary"
+                            onclick="return confirm('Disconnect Fastmail? Events stay here and on Fastmail, and stop syncing.')">
+                        Disconnect
+                    </button>
+                </form>
+            {% else %}
+                <p class="card-text">
+                    Connect your Fastmail account with an app password: in Fastmail, Settings, Privacy &amp; Security, Manage app passwords, make one with access to Calendars (CalDAV). The password you sign in with is not taken.
+                </p>
+                <form method="post" action="{% url 'settings-calendar-fastmail' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="connect">
+                    <table class="options">
+                        <tr>
+                            <td class="setting-label">
+                                <label for="id_fastmail_username">Fastmail address</label>
+                            </td>
+                            <td class="setting-control">
+                                <input type="email"
+                                       id="id_fastmail_username"
+                                       name="username"
+                                       autocomplete="username"
+                                       required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="setting-label">
+                                <label for="id_fastmail_password">App password</label>
+                            </td>
+                            <td class="setting-control">
+                                <input type="password"
+                                       id="id_fastmail_password"
+                                       name="password"
+                                       autocomplete="off"
+                                       required>
+                            </td>
+                        </tr>
+                    </table>
+                    <button type="submit" class="btn btn-primary">Connect</button>
+                </form>
+            {% endif %}
         {% endif %}
     </div>
     <div class="card">
@@ -99,7 +212,9 @@
             Show the events from your Kosmos calendar here beside your own. They are shown as they stand in Kosmos and open there; a button on the calendar hides and shows them. Give the address of your Kosmos and your Kosmos token, which its Claude Desktop settings page issues.
         </p>
         {% if kosmos_test %}<p class="card-text setting-ok">{{ kosmos_test }}</p>{% endif %}
-        {% if kosmos_test_error %}<p class="setting-error">{{ kosmos_test_error }}</p>{% endif %}
+        {% if kosmos_test_error %}
+            <p class="setting-error">{{ kosmos_test_error }}</p>
+        {% endif %}
         <form method="post" action="{% url 'settings-calendar-kosmos' %}">
             {% csrf_token %}
             <table class="options">

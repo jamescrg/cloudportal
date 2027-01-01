@@ -578,3 +578,35 @@ Profile Form
 .password-toggle i {
   font-size: 1rem;
 }
+
+/* ------------------------------------------------------------------------- */
+/* Calendar sync: which calendar it syncs with, and Fastmail's calendars      */
+/* ------------------------------------------------------------------------- */
+
+/* Google Calendar or Fastmail, side by side; the one chosen is marked as
+   the selected pills are, and is no link */
+.sync-with {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sync-with .btn.active {
+  background-color: var(--selected-background);
+  border-color: var(--selected-border);
+  cursor: default;
+}
+
+.fastmail-calendars th {
+  font-weight: 500;
+  padding-right: 1.5rem;
+  text-align: left;
+}
+
+.fastmail-calendars td {
+  padding-right: 1.5rem;
+}
+
+.fastmail-calendars + form {
+  margin-top: 0.75rem;
+}

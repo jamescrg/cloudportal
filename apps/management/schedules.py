@@ -58,9 +58,9 @@ def schedule_specs():
             "apps.calendar.sync.sync_all",
             "*/5 * * * *",
             description=(
-                "Two-way Google Calendar sync for every user who has it on: "
-                "pushes pending local changes and deletions, then pulls "
-                "changes from Google."
+                "Two-way calendar sync, with Google or Fastmail, for every user "
+                "who has it on: pushes pending local changes and deletions, "
+                "then pulls the other calendar's changes."
             ),
         ),
         ScheduleSpec(

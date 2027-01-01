@@ -34,7 +34,6 @@ from django.db import IntegrityError, transaction
 from apps.api.models import AppliedOp
 from apps.api.sync import reachable_tasks
 from apps.calendar import (
-    google,
     invitations,
     recurrence as event_recurrence,
     sync as calendar_sync,
@@ -471,7 +470,7 @@ def _push_after_commit(event):
 def _delete_on_google(user, google_id):
     """Take a deleted event off Google now, where it can be; the record
     made with the delete keeps it queued until it has gone."""
-    if google.check_credentials(user) and google.delete_event_by_id(user, google_id):
+    if calendar_sync.delete_remote_by_id(user, google_id):
         PendingGoogleDeletion.objects.filter(user=user, google_id=google_id).delete()
 
 

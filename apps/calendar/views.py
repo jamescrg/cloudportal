@@ -262,7 +262,8 @@ def events_add(request):
         "edit": False,
         "action": "/calendar/add",
         "sync_on": request.user.calendar_sync,
-        "google_connected": bool(request.user.google_credentials),
+        "sync_connected": sync.is_connected(request.user),
+        "sync_name": sync.remote_name(request.user),
         "form": form,
     }
     return render(request, "calendar/form.html", context)
@@ -349,7 +350,8 @@ def events_edit(request, id):
             "action": f"/calendar/{id}/edit",
             "event": event,
             "sync_on": request.user.calendar_sync,
-            "google_connected": bool(request.user.google_credentials),
+            "sync_connected": sync.is_connected(request.user),
+            "sync_name": sync.remote_name(request.user),
             "form": form,
         }
         | _reminders_context(event, timing)
