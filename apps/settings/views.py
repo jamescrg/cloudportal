@@ -731,12 +731,14 @@ def calendar_fastmail(request):
                 "username": username,
                 "password": password,
                 "offered": offered,
-                "calendars": offered[:1],
+                # None chosen yet, so nothing syncs: the first sync sends
+                # every event kept here to the main calendar, and which
+                # that is must be the user's choice, not the account's
+                # first
+                "calendars": [],
             }
         )
         user.save(update_fields=["fastmail_credentials"])
-        if user.calendar_sync:
-            _start_sync(user)
 
     elif action == "choose" and found.get("offered"):
         ticked = set(request.POST.getlist("calendars"))

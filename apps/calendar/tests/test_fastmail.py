@@ -458,6 +458,31 @@ def test_a_calendar_no_longer_chosen_takes_its_events_from_here(connected, serve
     assert server.writes == []
 
 
+def test_a_calendar_no_longer_chosen_leaves_the_events_made_here(connected, server):
+    """They are the user's own, and only copies went up: they stay, and go
+    to the main calendar."""
+    _choose(connected, WORK)
+    made = _local(connected, description="Made here")
+    joined = _local(connected, description="Forwarded", ical_uid="abc@example")
+    server.add(WORK, "abc.ics", timed(summary="Forwarded"))
+    server.add(WORK, "theirs.ics", timed(summary="Theirs").replace("abc@", "xyz@"))
+    sync.scheduled_sync(connected)
+    assert Event.objects.filter(user=connected).count() == 3
+
+    _choose(connected, MAIN)
+    counts = fastmail.drop_calendars(connected, [WORK])
+
+    assert counts["kept"] == 2 and counts["deleted"] == 1
+    kept = Event.objects.filter(user=connected)
+    assert {e.description for e in kept} == {"Made here", "Forwarded"}
+    assert all(e.google_id is None and e.google_synced_at is None for e in kept)
+    sync.scheduled_sync(connected)
+    made.refresh_from_db()
+    joined.refresh_from_db()
+    assert made.google_id in server.calendars[MAIN]
+    assert joined.google_id in server.calendars[MAIN]
+
+
 def test_one_calendar_down_leaves_the_other_syncing(connected, server):
     _choose(connected, MAIN, WORK)
     server.add(MAIN, "main.ics", timed(summary="Mine"))
@@ -554,8 +579,10 @@ def test_connecting_offers_the_accounts_calendars(client, user, monkeypatch, que
     user.refresh_from_db()
     # the spaces Fastmail shows an app password with are not part of it
     assert seen == [("ollie@fastmail.com", "abcdef")]
-    assert fastmail.calendar_urls(user) == [MAIN]
-    assert queued == [user.pk]
+    # nothing is chosen for the user, and nothing syncs until they choose
+    assert fastmail.calendar_urls(user) == []
+    assert queued == []
+    assert sync.sync_all() == {"synced": 0, "failed": 0}
     page = client.get(reverse("settings-calendar")).content.decode()
     assert "Connected to Fastmail as <strong>ollie@fastmail.com</strong>" in page
     assert "Work" in page and "abcdef" not in page

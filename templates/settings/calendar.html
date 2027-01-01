@@ -73,7 +73,7 @@
             {% if fastmail_error %}<p class="setting-error">{{ fastmail_error }}</p>{% endif %}
             {% if fastmail.username %}
                 <p class="card-text">
-                    Connected to Fastmail as <strong>{{ fastmail.username }}</strong>. Tick the calendars to sync. Events made here go to the main one; a calendar unticked stops syncing, and what came from it leaves here while staying on Fastmail.
+                    Connected to Fastmail as <strong>{{ fastmail.username }}</strong>. Tick the calendars to sync and mark one as main: nothing syncs until you save a choice. Events made here go to the main one. A calendar unticked stops syncing: the events that came from it leave here while staying on Fastmail, and the events made here stay.
                 </p>
                 <form method="post"
                       action="{% url 'settings-calendar-fastmail' %}"

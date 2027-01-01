@@ -527,7 +527,12 @@ def _sync_calendar(user, url, resources, zone, today, counts):
         changed += [n for n in repeating if n in listing and n not in changed]
 
     etags = {name: etag for name, etag in known.items() if name in listing}
+    # The files whose events began on Fastmail and were made here by a
+    # look at it: the only ones a calendar takes with it when it is no
+    # longer chosen (drop_calendars)
+    pulled = set(resources.setdefault("pulled", {}).get(url, []))
     for name, (etag, text) in remote.get_many(changed).items():
+        made = counts["created"]
         try:
             if _read_file(user, name, text, zone, fresh, today, counts):
                 repeating.add(name)
@@ -537,6 +542,9 @@ def _sync_calendar(user, url, resources, zone, today, counts):
             # left at its old etag, so the next look tries it again
             logger.exception("A Fastmail event could not be read; skipped")
             continue
+        finally:
+            if counts["created"] > made:
+                pulled.add(name)
         etags[name] = listing[name]
 
     for name in known:
@@ -545,6 +553,7 @@ def _sync_calendar(user, url, resources, zone, today, counts):
 
     held[url] = etags
     resources["repeating"][url] = sorted(repeating & set(listing))
+    resources["pulled"][url] = sorted(pulled & set(listing))
 
 
 def sync_from_fastmail(user):
@@ -579,14 +588,26 @@ def sync_from_fastmail(user):
 
 
 def drop_calendars(user, urls):
-    """Stop syncing these calendars: what came from them goes from here
-    (it stays on Fastmail), except an event with a change not yet sent,
-    which is kept and cut loose."""
+    """Stop syncing these calendars. Only what a look at Fastmail brought
+    from them goes from here (it stays on Fastmail), except an event with
+    a change not yet sent, which is kept and cut loose. An event made here
+    and sent to one of them, or here before and joined to its copy there,
+    is the user's own: it stays, with no place on Fastmail, so the next
+    sync sends it to the main calendar."""
+    from apps.calendar.models import Event
+
     state = _state(user)
-    counts = {"deleted": 0, "detached": 0}
+    counts = {"deleted": 0, "detached": 0, "kept": 0}
+    mine = Event.objects.filter(user=user)
     for url in urls:
+        pulled = set(state.resources.get("pulled", {}).pop(url, []))
         for name in state.resources.get("etags", {}).pop(url, {}):
-            _gone(user, name, counts)
+            if name in pulled:
+                _gone(user, name, counts)
+            else:
+                counts["kept"] += mine.filter(
+                    Q(google_id=name) | Q(google_id__startswith=name + "#")
+                ).update(google_id=None, google_synced_at=None)
         state.resources.get("repeating", {}).pop(url, None)
     state.save()
     return counts
