@@ -188,6 +188,8 @@ def _event_lines(user, event):
         lines.append(f"Through {shown.end_date.strftime('%A, %B %-d')}")
     if event.location:
         lines.append(event.location)
+    if event.meeting_url:
+        lines.append(f"Join: {event.meeting_url}")
     return lines
 
 

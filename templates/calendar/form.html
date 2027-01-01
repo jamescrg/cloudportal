@@ -29,6 +29,16 @@
                     Not on Google Calendar. This event was deleted there and kept here, so it will not be posted to Google again.
                 </p>
             {% endif %}
+            {% if edit and event.organizer_email %}
+                <p class="event-note">
+                    Organizer:
+                    {% if event.organizer_name %}
+                        {{ event.organizer_name }} ({{ event.organizer_email }})
+                    {% else %}
+                        {{ event.organizer_email }}
+                    {% endif %}
+                </p>
+            {% endif %}
             {# The dialog in sections that share a name, so opening one folds the others and the dialog stays short: Event, what nearly every event needs, More options, and on an edit Notifications and Guests. A folded section says what it holds. Event is the one open unless the errors to fix are all under More options #}
             <form id="event-form"
                   hx-post="{{ action }}"
@@ -95,6 +105,13 @@
             {% if form.scope %}
                 {# What Delete and Save reach, between the two buttons it governs #}
                 <div class="repeat-scope" role="radiogroup" aria-label="Apply to">{{ form.scope }}</div>
+            {% endif %}
+            {% if edit and event.meeting_url %}
+                {# The meeting as saved: a link typed in just now joins once it is saved #}
+                <a href="{{ event.meeting_url }}"
+                   class="btn btn-secondary event-join"
+                   target="_blank"
+                   rel="noopener noreferrer"><i class="icon-video"></i>Join</a>
             {% endif %}
             <button type="submit" form="event-form" class="btn btn-primary">Save</button>
         </div>

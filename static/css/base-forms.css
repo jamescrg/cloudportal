@@ -96,6 +96,7 @@ form .errorlist {
 .form-compact select,
 .form-compact input[type="text"],
 .form-compact input[type="email"],
+.form-compact input[type="url"],
 .form-compact input[type="date"],
 .form-compact input[type="time"],
 .form-compact textarea {
@@ -301,6 +302,20 @@ input[type="file"]::file-selector-button:hover {
   margin-right: 0.25rem;
 }
 
+.event-form #id_details {
+  resize: vertical;
+}
+
+/* Join, the link to an event's meeting: a camera before the word */
+.event-join i {
+  margin-right: 0.25rem;
+}
+
+/* In the dialog's footer it stands beside Save, clear of Delete */
+.modal-footer .event-join {
+  margin-left: auto;
+}
+
 /* A dialog's sections, one open at a time (the event's: Event, More
    options, and on an edit Notifications and Guests; the task's: Task, More
    options and Notifications): each is a line that reads as a quiet
@@ -374,8 +389,9 @@ details.dialog-section {
 
 /* The grid inside a section: six columns on a wide screen. Under Event
    the description has a row, and the date and the two times share the
-   next; under More options the end date stands beside the location, then
-   Repeat, Every and Ends share a row, Last day or Times sits under Ends,
+   next; under More options the end date stands beside the location, the
+   meeting link and the details have a row each, then Repeat, Every and
+   Ends share a row, Last day or Times sits under Ends,
    and the weekdays have a row. A phone has one column. */
 @media (width >= 768px) {
   .event-form {
@@ -387,6 +403,8 @@ details.dialog-section {
   }
 
   .event-form .field-description,
+  .event-form .field-meeting_url,
+  .event-form .field-details,
   .event-form .field-weekdays {
     grid-column: span 6;
   }

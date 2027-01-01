@@ -80,6 +80,10 @@ def event_data(event):
         "end_time": hhmm(event.end_time),
         "time_zone": event.time_zone,
         "location": event.location or "",
+        "meeting_url": event.meeting_url,
+        "details": event.details,
+        "organizer_name": event.organizer_name,
+        "organizer_email": event.organizer_email,
         # The repeating event it is an occurrence of, with the rule as the
         # site's event form has it and in words
         "series_id": event.series_id,

@@ -43,7 +43,15 @@
                         {{ event.duration }} hr{{ event.duration|pluralize }}
                     {% endif %}
                 </td>
-                <td class="location">{{ event.location|default:"" }}</td>
+                <td class="location">
+                    {{ event.location|default:"" }}
+                    {% if event.meeting_url %}
+                        <a href="{{ event.meeting_url }}"
+                           class="event-join"
+                           target="_blank"
+                           rel="noopener noreferrer"><i class="icon-video"></i>Join</a>
+                    {% endif %}
+                </td>
             </tr>
         {% empty %}
             <tr>

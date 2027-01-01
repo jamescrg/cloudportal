@@ -18,6 +18,8 @@ from django.db.models import F
 from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 
+from apps.calendar import meetings
+
 logger = getLogger(__name__)
 
 CALENDAR_ID = "primary"
@@ -84,8 +86,14 @@ def _event_body(event):
         body["start"] = {"date": str(event.date)}
         body["end"] = {"date": str(event.last_date + timedelta(days=1))}
 
-    if event.location:
-        body["location"] = event.location
+    # The place, or the meeting's link when it has none; the link and the
+    # details as the description (see meetings.meeting_text)
+    location = event.location or event.meeting_url
+    if location:
+        body["location"] = location
+    description = meetings.meeting_text(event)
+    if description:
+        body["description"] = description
 
     return body
 
@@ -378,10 +386,39 @@ def _fit_description(text):
     return fit_description(text)
 
 
+def _google_meeting(google_event, location):
+    """A Google event's meeting link and details: the link from Google's own
+    meeting (Meet, or a conferencing add-on's), else the "Join:" line
+    written first in the description when the event went up (see
+    meetings.meeting_text), else a meeting service's link in the location
+    or the description. The details are the description without that
+    line."""
+    description = meetings.plain_text(google_event.get("description") or "")
+    url = ""
+    for entry in (google_event.get("conferenceData") or {}).get("entryPoints", []):
+        if entry.get("entryPointType") == "video" and entry.get("uri"):
+            url = entry["uri"]
+            break
+    url = url or google_event.get("hangoutLink") or ""
+
+    first, _, rest = description.partition("\n")
+    if first.startswith("Join: ") and meetings.is_link_only(first[len("Join: ") :]):
+        url = url or first[len("Join: ") :].strip()
+        description = rest.strip()
+    if not url:
+        url = meetings.find_meeting_url(location) or meetings.find_meeting_url(
+            description
+        )
+    if not url and meetings.is_link_only(location):
+        url = location
+    return url, description[: meetings.DETAILS_LIMIT]
+
+
 def _parse_google_event(google_event, zone=None):
     """
     Parse Google Calendar event into local Event model fields.
-    Extracts: date, start_time, end_time, time_zone, location.
+    Extracts: date, start_time, end_time, time_zone, location, meeting_url,
+    details.
     A timed event keeps the zone Google gives it; without one, it is read
     in ``zone`` (the user's, or the app's).
     """
@@ -426,13 +463,24 @@ def _parse_google_event(google_event, zone=None):
             end_dt.date() if end_dt.date() > start_dt.date() else None
         )
 
-    # Google's location is unbounded; truncate to our column limit so a long
-    # value can't fail the whole sync run. The location is always set, to
-    # nothing when Google holds none, so one removed there is removed here.
-    location = google_event.get("location") or ""
+    # A meeting's link or its service's name is no place; anything else is
+    # the location. Google's location is unbounded; truncate to our column
+    # limit so a long value can't fail the whole sync run. The location,
+    # link and details are always set, to nothing when Google holds none,
+    # so one removed there is removed here.
+    location = (google_event.get("location") or "").strip()
+    url, details = _google_meeting(google_event, location)
     event_data["location"] = None
-    if location:
+    if (
+        location
+        and location != url
+        and not meetings.is_link_only(location)
+        and not meetings.is_service_name(location)
+    ):
         max_length = Event._meta.get_field("location").max_length
         event_data["location"] = location[:max_length]
+    url_limit = Event._meta.get_field("meeting_url").max_length
+    event_data["meeting_url"] = url if len(url) <= url_limit else ""
+    event_data["details"] = details
 
     return event_data

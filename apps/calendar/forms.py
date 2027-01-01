@@ -43,9 +43,12 @@ class EventForm(FormSections, RepeatFields, forms.ModelForm):
             "start_time",
             "end_time",
             "location",
+            "meeting_url",
+            "details",
         )
         labels = {
             "end_date": "End date",
+            "meeting_url": "Meeting link",
         }
         widgets = {
             "description": forms.TextInput(attrs={"autofocus": True}),
@@ -54,8 +57,12 @@ class EventForm(FormSections, RepeatFields, forms.ModelForm):
             "end_date": forms.DateInput(attrs={"type": "date"}),
             "start_time": forms.TimeInput(attrs={"type": "time"}),
             "end_time": forms.TimeInput(attrs={"type": "time"}),
-            "location": forms.TextInput(
-                attrs={"placeholder": "Meeting link or address"}
+            "location": forms.TextInput(attrs={"placeholder": "Address or room"}),
+            "meeting_url": forms.URLInput(
+                attrs={"placeholder": "Zoom, Teams or Meet link"}
+            ),
+            "details": forms.Textarea(
+                attrs={"rows": 4, "placeholder": "Passcode, dial-in numbers, agenda"}
             ),
         }
 
@@ -71,7 +78,7 @@ class EventForm(FormSections, RepeatFields, forms.ModelForm):
     # The dialog's two sections of fields (calendar/form.html): Event, what
     # nearly every event needs, and More options, the fields seldom filled
     MAIN_FIELDS = ("description", "date", "start_time", "end_time")
-    MORE_FIELDS = ("end_date", "location")
+    MORE_FIELDS = ("end_date", "location", "meeting_url", "details")
 
     @property
     def more_summary(self):

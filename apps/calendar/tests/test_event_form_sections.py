@@ -21,7 +21,12 @@ def _names(fields):
 def test_a_new_event_opens_on_event_with_the_rest_folded(client):
     form = EventForm()
     assert _names(form.main_fields) == ["description", "date", "start_time", "end_time"]
-    assert _names(form.more_fields) == ["end_date", "location"]
+    assert _names(form.more_fields) == [
+        "end_date",
+        "location",
+        "meeting_url",
+        "details",
+    ]
     assert not form.more_open
     assert form.more_summary == ""
 

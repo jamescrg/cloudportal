@@ -72,6 +72,8 @@ EVENT_FIELDS = {
     "end_time",
     "time_zone",
     "location",
+    "meeting_url",
+    "details",
     "repeat",
 }
 EVENT_WHEN = {"date", "end_date", "start_time", "end_time", "time_zone"}
@@ -555,6 +557,12 @@ def _event_changes(user, event, fields):
         if location is not None and not isinstance(location, str):
             raise invalid("location must be text or null.")
         changes["location"] = (location or "").strip()
+    for name in ("meeting_url", "details"):
+        if name in fields:
+            value = fields[name]
+            if value is not None and not isinstance(value, str):
+                raise invalid(f"{name} must be text or null.")
+            changes[name] = (value or "").strip()
     if "repeat" in fields:
         changes.update(_repeat_changes(fields["repeat"]))
     return changes
@@ -571,6 +579,8 @@ def event_create(user, op):
         "start_time": "",
         "end_time": "",
         "location": "",
+        "meeting_url": "",
+        "details": "",
         "repeat": "",
         "interval": "1",
         "ends": "never",

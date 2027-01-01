@@ -304,6 +304,8 @@ def _event_info(event, user):
         "end_time": _hhmm(shown.end_time),
         "all_day": shown.start_time is None,
         "location": event.location or None,
+        "meeting_url": event.meeting_url or None,
+        "details": event.details or None,
         "repeats": event.series_id is not None,
     }
 
@@ -323,8 +325,9 @@ def _event_changes(args):
     # Without a start it is all day, so it has no end time either
     if "start_time" in args and not args["start_time"]:
         changes["end_time"] = ""
-    if "location" in args:
-        changes["location"] = str(args["location"] or "")
+    for name in ("location", "meeting_url", "details"):
+        if name in args:
+            changes[name] = str(args[name] or "")
     return changes
 
 
@@ -382,6 +385,8 @@ def create_event(user, args):
         "start_time": "",
         "end_time": "",
         "location": "",
+        "meeting_url": "",
+        "details": "",
         "repeat": "",
         "interval": "1",
         "ends": "never",
@@ -434,6 +439,16 @@ def update_event(user, args):
 
 DATE = {"type": "string", "format": "date", "description": "YYYY-MM-DD"}
 TIME = {"type": "string", "description": "24-hour HH:MM"}
+MEETING_URL = {
+    "type": "string",
+    "maxLength": 2000,
+    "description": "The link that joins a virtual meeting (Zoom, Teams, Meet)",
+}
+DETAILS = {
+    "type": "string",
+    "maxLength": 20000,
+    "description": "Free text: a passcode, dial-in numbers, an agenda",
+}
 TASK_ID = {"type": "integer", "description": "The task's id"}
 FOLDER_ID = {
     "type": ["integer", "null"],
@@ -593,7 +608,9 @@ TOOLS = [
                 "end_date": DATE,
                 "start_time": TIME,
                 "end_time": TIME,
-                "location": {"type": "string", "maxLength": 150},
+                "location": {"type": "string", "maxLength": 255},
+                "meeting_url": MEETING_URL,
+                "details": DETAILS,
             },
             required=["title", "date"],
         ),
@@ -604,7 +621,8 @@ TOOLS = [
         "name": "update_event",
         "title": "Change a calendar event",
         "description": (
-            "Change an event's title, days, times or location. Only the fields "
+            "Change an event's title, days, times, location, meeting link or "
+            "details. Only the fields "
             "given change; a null start_time makes it all day. On a repeating "
             "event only this occurrence changes."
         ),
@@ -616,7 +634,9 @@ TOOLS = [
                 "end_date": DATE | {"type": ["string", "null"]},
                 "start_time": TIME | {"type": ["string", "null"]},
                 "end_time": TIME | {"type": ["string", "null"]},
-                "location": {"type": ["string", "null"], "maxLength": 150},
+                "location": {"type": ["string", "null"], "maxLength": 255},
+                "meeting_url": MEETING_URL | {"type": ["string", "null"]},
+                "details": DETAILS | {"type": ["string", "null"]},
             },
             required=["event_id"],
         ),

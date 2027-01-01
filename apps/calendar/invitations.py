@@ -38,8 +38,9 @@ from django.conf import settings
 from django.core.mail import EmailMultiAlternatives, send_mail
 from django.db.models import Q
 from django.utils import timezone
-from icalendar import Calendar, Event as VEvent, vCalAddress, vText
+from icalendar import Calendar, Event as VEvent, vCalAddress, vText, vUri
 
+import apps.calendar.meetings as meetings
 import apps.calendar.sync as sync
 from accounts.models import CustomUser
 from apps.calendar.events import default_end_time, fit_description
@@ -59,6 +60,10 @@ class Invitation:
     end_date: date | None
     start_time: object
     end_time: object
+    meeting_url: str = ""
+    details: str = ""
+    organizer_name: str = ""
+    organizer_email: str = ""
 
 
 # --- the address ----------------------------------------------------------
@@ -235,10 +240,31 @@ def parse_message(raw):
     return email.message_from_bytes(raw, policy=email.policy.default)
 
 
-def message_calendar_text(message):
+def _attached_message(part):
+    """The email a part carries as a plain file, parsed, or None. A message
+    forwarded as an attachment is walked like any other part when it is
+    sent as a message (message/rfc822); some mail programs send it as a
+    file instead, named .eml or of no type in particular."""
+    name = (part.get_filename() or "").lower()
+    generic = part.get_content_type() == "application/octet-stream"
+    if not (name.endswith(".eml") or generic):
+        return None
+    payload = part.get_payload(decode=True) or b""
+    if b"text/calendar" not in payload and b".ics" not in payload:
+        return None
+    try:
+        return parse_message(payload)
+    except Exception:
+        return None
+
+
+def message_calendar_text(message, depth=0):
     """The iCalendar text in a raw message: its calendar part or .ics
-    attachment, or a calendar block pasted in its text. None when there is
-    neither."""
+    attachment, the one in an email attached to it (a message forwarded as
+    an attachment, which keeps the calendar an Outlook or Teams invitation
+    carries only as an alternative to its text, where a forward in line
+    drops it), or a calendar block pasted in its text. None when there is
+    none."""
     parts = [part for part in message.walk() if not part.is_multipart()]
     for part in parts:
         name = (part.get_filename() or "").lower()
@@ -249,6 +275,12 @@ def message_calendar_text(message):
             payload = part.get_payload(decode=True)
             if payload:
                 return payload.decode(part.get_content_charset() or "utf-8", "replace")
+    if depth < 3:
+        for part in parts:
+            attached = _attached_message(part)
+            text = attached and message_calendar_text(attached, depth + 1)
+            if text:
+                return text
     for part in parts:
         if part.get_content_maintype() == "text":
             payload = part.get_payload(decode=True) or b""
@@ -310,20 +342,30 @@ def parse_invitation(text, zone=None):
             if last > event_date:
                 end_date = last
 
+    meeting_url, location, details = meetings.invitation_meeting(vevent)
+    organizer_name, organizer_email = meetings.invitation_organizer(vevent)
     return Invitation(
         uid=str(vevent.get("UID", "")).strip(),
         sequence=int(vevent.get("SEQUENCE", 0) or 0),
         cancelled=method == "CANCEL" or status == "CANCELLED",
         summary=str(vevent.get("SUMMARY", "")).strip(),
-        location=str(vevent.get("LOCATION", "")).strip(),
+        location=location,
         date=event_date,
         end_date=end_date,
         start_time=start_time,
         end_time=end_time,
+        meeting_url=meeting_url,
+        details=details,
+        organizer_name=organizer_name,
+        organizer_email=organizer_email,
     )
 
 
 # --- posting it -----------------------------------------------------------
+
+
+def _limit(field):
+    return Event._meta.get_field(field).max_length
 
 
 def post_invitation(user, invitation):
@@ -354,8 +396,13 @@ def post_invitation(user, invitation):
     event.end_date = invitation.end_date
     event.start_time = invitation.start_time
     event.end_time = invitation.end_time
-    location_limit = Event._meta.get_field("location").max_length
-    event.location = invitation.location[:location_limit] or None
+    event.location = invitation.location[: _limit("location")] or None
+    # A link or an address too long to keep whole is not kept cut short
+    url, email = invitation.meeting_url, invitation.organizer_email
+    event.meeting_url = url if len(url) <= _limit("meeting_url") else ""
+    event.details = invitation.details
+    event.organizer_name = invitation.organizer_name[: _limit("organizer_name")]
+    event.organizer_email = email if len(email) <= _limit("organizer_email") else ""
     event.ical_sequence = invitation.sequence
     event.time_zone = user.time_zone
     event.save()
@@ -400,6 +447,8 @@ def details(event):
         event.time_zone,
         event.description,
         event.location,
+        event.meeting_url,
+        event.details,
     )
 
 
@@ -416,8 +465,21 @@ def _vevent(event, guests, method):
     vevent.add("sequence", event.invite_sequence)
     vevent.add("dtstamp", datetime.now(UTC))
     vevent.add("summary", event.description or "Untitled")
-    if event.location:
-        vevent.add("location", event.location)
+    # Many calendar apps show only the location and the text, so a meeting
+    # with no place has its link as its location, and the link heads the
+    # text; CONFERENCE and URL carry it for the apps that read them
+    if event.location or event.meeting_url:
+        vevent.add("location", event.location or event.meeting_url)
+    text = meetings.meeting_text(event)
+    if text:
+        vevent.add("description", text)
+    if event.meeting_url:
+        vevent.add("url", event.meeting_url)
+        conference = vUri(event.meeting_url)
+        conference.params["VALUE"] = "URI"
+        conference.params["FEATURE"] = "VIDEO"
+        conference.params["LABEL"] = "Join"
+        vevent.add("conference", conference, encode=0)
     if event.start_time:
         # A moment, given in UTC, which every calendar app reads
         start = event.start_at
@@ -482,6 +544,9 @@ def _send(event, guests, method, subject, intro):
     lines = [intro, "", event.description or "Untitled", _when(event)]
     if event.location:
         lines.append(event.location)
+    meeting = meetings.meeting_text(event)
+    if meeting:
+        lines += ["", meeting]
     lines += ["", f"-- {organiser_name(event.user)}, via {settings.SITE_NAME}"]
     sent = 0
     for guest in guests:

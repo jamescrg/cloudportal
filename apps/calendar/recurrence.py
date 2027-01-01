@@ -115,6 +115,8 @@ def generate(series, through):
                 time_zone=series.time_zone,
                 description=series.description,
                 location=series.location,
+                meeting_url=series.meeting_url,
+                details=series.details,
             )
         )
     with transaction.atomic():
@@ -142,6 +144,8 @@ def start_series(event, rule, today=None):
         span_days=span,
         time_zone=event.time_zone,
         location=event.location,
+        meeting_url=event.meeting_url,
+        details=event.details,
         reminders=_reminder_template(event),
         **rule,
     )
@@ -256,8 +260,8 @@ def extend_for(user, through, today=None):
 
 
 def update_following(series, event):
-    """Carry an edit of one occurrence (its description, times, place and
-    length) to the later occurrences and to the series, leaving each on
+    """Carry an edit of one occurrence (its description, times, place,
+    meeting link, details and length) to the later occurrences and to the series, leaving each on
     its own day. The occurrences keep their notifications and their Google
     events, which take the change on the next sync."""
     span = (event.end_date - event.date).days if event.end_date else 0
@@ -267,6 +271,8 @@ def update_following(series, event):
         "end_time": event.end_time,
         "time_zone": event.time_zone,
         "location": event.location,
+        "meeting_url": event.meeting_url,
+        "details": event.details,
     }
     with transaction.atomic():
         for occurrence in series.occurrences.filter(date__gt=event.date):

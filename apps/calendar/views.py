@@ -767,9 +767,11 @@ def _post_forwarded(user, text, subject):
         invitations.notify(
             user,
             "Calendar: invitation not posted",
-            f'The message "{subject}" had no calendar invitation attached, '
-            "so nothing was posted. Forward the invitation itself, with its "
-            "attachment, rather than a copy of its text.",
+            f'The message "{subject}" had no calendar invitation in it, so '
+            "nothing was posted. An Outlook or Teams invitation loses its "
+            "calendar when it is forwarded the usual way: forward it as an "
+            "attachment instead. Any other invitation needs its .ics file "
+            "attached.",
         )
         return HttpResponse("No invitation", status=406)
 

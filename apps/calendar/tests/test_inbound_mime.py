@@ -254,3 +254,63 @@ def test_a_pasted_invitation_is_read_from_the_raw_message():
     message.set_content("See below\n" + ics("SUMMARY:x"))
 
     assert "SUMMARY:x" in invitations.message_calendar_text(message)
+
+
+def _teams_invitation():
+    """An Outlook or Teams invitation: its calendar is an alternative to
+    its text, not a file attached to it."""
+    message = EmailMessage()
+    message["From"] = "School <office@school.example>"
+    message["Subject"] = "Class on Monday"
+    message.set_content("Join the meeting.")
+    message.add_alternative("<p>Join the meeting.</p>", subtype="html")
+    message.add_alternative(
+        TIMED.encode(), maintype="text", subtype="calendar", cte="base64"
+    )
+    return message
+
+
+def _forward(attach):
+    message = EmailMessage()
+    message["From"] = "Ollie <ollie@gmail.com>"
+    message["To"] = ADDRESS
+    message["Subject"] = "Fwd: Class on Monday"
+    message.set_content("See the attached message.")
+    attach(message)
+    return message.as_bytes(policy=message.policy.clone(linesep="\r\n"))
+
+
+def test_an_invitation_forwarded_as_an_attachment_is_posted(client, user):
+    raw = _forward(lambda message: message.add_attachment(_teams_invitation()))
+
+    assert _post(client, _sign(raw)).status_code == 200
+    assert Event.objects.filter(user=user).count() == 1
+
+
+@pytest.mark.parametrize(
+    "kind", [("application", "octet-stream"), ("text", "plain")], ids=["file", "text"]
+)
+def test_an_invitation_attached_as_an_eml_file_is_posted(client, user, kind):
+    maintype, subtype = kind
+    attached = _teams_invitation().as_bytes()
+    raw = _forward(
+        lambda message: message.add_attachment(
+            attached, maintype=maintype, subtype=subtype, filename="Class.eml"
+        )
+    )
+
+    assert _post(client, _sign(raw)).status_code == 200
+    assert Event.objects.filter(user=user).count() == 1
+
+
+def test_an_attached_file_that_is_no_email_is_passed_over():
+    raw = _forward(
+        lambda message: message.add_attachment(
+            b"notes on the .ics format",
+            maintype="application",
+            subtype="octet-stream",
+            filename="notes.bin",
+        )
+    )
+
+    assert invitations.message_calendar_text(invitations.parse_message(raw)) is None

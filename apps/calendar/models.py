@@ -40,7 +40,8 @@ class EventSeries(TimestampMixin, models.Model):
         until (date): the last day an occurrence may fall on; blank for no end
         count (int): how many occurrences in all; blank for no limit
         generated_through (date): occurrences exist up to this day
-        description, start_time, end_time, location: what each occurrence is
+        description, start_time, end_time, location, meeting_url, details:
+            what each occurrence is
         span_days (int): how many days after its first an occurrence ends;
             0 for one on a single day
         time_zone (str): the zone the days and times are in
@@ -73,7 +74,9 @@ class EventSeries(TimestampMixin, models.Model):
     end_time = models.TimeField(blank=True, null=True)
     span_days = models.PositiveIntegerField(default=0)
     time_zone = models.CharField(max_length=64, default=settings.TIME_ZONE)
-    location = models.CharField(max_length=150, blank=True, null=True)
+    location = models.CharField(max_length=255, blank=True, null=True)
+    meeting_url = models.URLField(max_length=2000, blank=True, default="")
+    details = models.TextField(blank=True, default="")
     reminders = models.JSONField(default=list, blank=True)
 
     def __str__(self):
@@ -115,7 +118,11 @@ class Event(TimestampMixin, models.Model):
             name an exact moment, so an event made while travelling keeps
             its moment wherever it is looked at from
         description (str): what the event is
-        location (str): a meeting link or an address
+        location (str): the place: an address, a room
+        meeting_url (str): the link that joins a virtual meeting
+        details (str): free text: a passcode, dial-in numbers, an agenda
+        organizer_name, organizer_email (str): who sent the invitation the
+            event came from; blank for an event made here
         google_id (str): the event's id on Google Calendar, when it is there
         ical_uid (str): the identifier of the invitation the event came from,
             so an updated or cancelled invitation finds it again
@@ -138,10 +145,21 @@ class Event(TimestampMixin, models.Model):
     end_time = models.TimeField(blank=True, null=True)
     time_zone = models.CharField(max_length=64, default=settings.TIME_ZONE)
     description = models.CharField(max_length=255, blank=True)
-    # CharField (not TextField) on purpose: location is a short pointer — a
-    # meeting link or an address — not a notes field. 150 still fits a Zoom
-    # URL + passcode.
-    location = models.CharField(max_length=150, blank=True, null=True)
+    # The place, as iCalendar's LOCATION: an address, a room. A meeting's
+    # link is meeting_url, and its passcode and dial-in numbers are in
+    # details.
+    location = models.CharField(max_length=255, blank=True, null=True)
+    # The link that joins a virtual meeting (Zoom, Teams, Meet, Webex): an
+    # invitation's CONFERENCE, sent out as CONFERENCE and URL
+    meeting_url = models.URLField(max_length=2000, blank=True, default="")
+    # Free text, as iCalendar's DESCRIPTION and Google's description: what a
+    # forwarded invitation says (passcode, meeting ID, dial-in numbers,
+    # agenda), or anything the user writes
+    details = models.TextField(blank=True, default="")
+    # Who sent a forwarded invitation (its ORGANIZER), shown on the event;
+    # blank for an event made here
+    organizer_name = models.CharField(max_length=255, blank=True, default="")
+    organizer_email = models.EmailField(blank=True, default="")
     google_id = models.CharField(max_length=255, blank=True, null=True)
     # When this event was last successfully pushed to Google Calendar. NULL means
     # never pushed. The push is needed whenever this is NULL or older than
