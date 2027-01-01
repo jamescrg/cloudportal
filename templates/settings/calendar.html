@@ -49,7 +49,14 @@
                     </div>
                 </td>
             </tr>
-            {% if last_sync_at and user.calendar_sync and sync_connected %}
+            {% if not sync_here %}
+                <tr>
+                    <td colspan="2" class="setting-note">
+                        This is not the production server, so it syncs with no calendar: its data is production's, and it would write into the same calendar beside it. The settings below are production's as last copied.
+                    </td>
+                </tr>
+            {% endif %}
+            {% if last_sync_at and user.calendar_sync and sync_connected and sync_here %}
                 <tr>
                     <td class="setting-label">Last synced</td>
                     <td class="setting-control">{{ last_sync_at|date:"M j, g:i A" }}</td>
@@ -116,7 +123,10 @@
                 <p class="card-text">
                     Connect your Fastmail account with an app password: in Fastmail, Settings, Privacy &amp; Security, Manage app passwords, make one with access to Calendars (CalDAV). The password you sign in with is not taken.
                 </p>
-                <form method="post" action="{% url 'settings-calendar-fastmail' %}">
+                <form method="post"
+                      action="{% url 'settings-calendar-fastmail' %}"
+                      @submit="$el.querySelector('#id_fastmail_password').type = 'password'"
+                      x-data>
                     {% csrf_token %}
                     <input type="hidden" name="action" value="connect">
                     <table class="options">
@@ -129,6 +139,7 @@
                                        id="id_fastmail_username"
                                        name="username"
                                        autocomplete="username"
+                                       class="setting-input"
                                        required>
                             </td>
                         </tr>
@@ -137,11 +148,25 @@
                                 <label for="id_fastmail_password">App password</label>
                             </td>
                             <td class="setting-control">
-                                <input type="password"
-                                       id="id_fastmail_password"
-                                       name="password"
-                                       autocomplete="off"
-                                       required>
+                                {# An eye in the field shows what was typed and hides it again; it is hidden as the form goes, so the browser still takes it for a password #}
+                                <div class="setting-reveal" x-data="{ shown: false }">
+                                    <input :type="shown ? 'text' : 'password'"
+                                           type="password"
+                                           id="id_fastmail_password"
+                                           name="password"
+                                           autocomplete="off"
+                                           class="setting-input"
+                                           required>
+                                    <button type="button"
+                                            class="setting-reveal-button"
+                                            :aria-label="shown ? 'Hide password' : 'Show password'"
+                                            :aria-pressed="shown.toString()"
+                                            aria-label="Show password"
+                                            aria-pressed="false"
+                                            @click="shown = !shown; $el.previousElementSibling.focus()">
+                                        <i :class="shown ? 'icon-eye-off' : 'icon-eye'"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     </table>

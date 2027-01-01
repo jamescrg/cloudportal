@@ -610,3 +610,35 @@ Profile Form
 .fastmail-calendars + form {
   margin-top: 0.75rem;
 }
+
+/* The eye inside a password field, to show what was typed: the field's
+   own width, with room at its end for the button */
+.setting-reveal {
+  display: inline-block;
+  max-width: 100%;
+  position: relative;
+}
+
+.setting-reveal input {
+  padding-right: 2.75rem;
+}
+
+.setting-reveal-button {
+  align-items: center;
+  background: none;
+  border: none;
+  bottom: 0;
+  color: var(--color-muted);
+  cursor: pointer;
+  display: flex;
+  font-size: 1.1rem;
+  padding: 0 0.75rem;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.setting-reveal-button:hover,
+.setting-reveal-button[aria-pressed="true"] {
+  color: var(--color-primary);
+}

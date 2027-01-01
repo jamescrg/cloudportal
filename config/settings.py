@@ -55,6 +55,12 @@ NOTIFY_TITLE_PREFIX = env(
 )
 EMAIL_NOTIFICATIONS = env.bool("EMAIL_NOTIFICATIONS", default=not NOT_PRODUCTION)
 
+# The same goes for calendar sync. The dev machine's data is production's,
+# each user's connected calendar and its password with it, so a dev machine
+# left to sync would write its copy and its trials into the real calendar
+# beside production. It syncs with nothing unless .env says CALENDAR_SYNC.
+CALENDAR_SYNC = env.bool("CALENDAR_SYNC", default=not NOT_PRODUCTION)
+
 # urls to which the application will respond
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
 # The site's address, for links in notifications sent from the background

@@ -622,3 +622,26 @@ def test_another_users_account_is_not_touched(client, connected, other_user):
 
     other_user.refresh_from_db()
     assert "nico@fastmail.com" in other_user.fastmail_credentials
+
+
+# --- a machine that is not production ----------------------------------------
+
+
+def test_a_machine_told_not_to_sync_sends_and_fetches_nothing(
+    client, connected, server, settings
+):
+    """The dev machine's data is production's, connected calendar and all."""
+    settings.CALENDAR_SYNC = False
+    connected.google_credentials = '{"token": "x"}'
+    server.add(MAIN, "abc.ics", timed())
+
+    assert sync.push_event(_local(connected)) == "skipped"
+    assert sync.sync_all() == {"synced": 0, "failed": 0}
+    sync.sync_user(connected.pk)
+    connected.calendar_sync_with = "google"
+    assert not google.check_credentials(connected)
+
+    assert server.writes == []
+    assert Event.objects.filter(user=connected).count() == 1
+    page = client.get(reverse("settings-calendar")).content.decode()
+    assert "it syncs with no calendar" in page

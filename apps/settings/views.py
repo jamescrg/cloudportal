@@ -658,6 +658,7 @@ def _calendar_context(request, **extra):
         "fastmail": _fastmail_context(user),
         "fastmail_error": request.session.pop("fastmail_error", ""),
         "sync_connected": calendar_sync.is_connected(user),
+        "sync_here": settings.CALENDAR_SYNC,
         "last_sync_at": state.last_sync_at if state else None,
         "calendar_address": invitations.calendar_address(),
         "inbound_address": invitations.inbound_address(request.user),

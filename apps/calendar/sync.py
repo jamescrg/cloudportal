@@ -226,7 +226,9 @@ def sync_all():
     users = CustomUser.objects.filter(is_active=True, calendar_sync=True)
     summary = {"synced": 0, "failed": 0}
     for user in users:
-        if not is_connected(user):
+        # (check_credentials also says no on a machine that does not sync:
+        # settings.CALENDAR_SYNC)
+        if not remote_for(user).check_credentials(user):
             continue
         # Push local changes + drain queued deletions first, so local
         # removals reach Google before the pull (which would otherwise

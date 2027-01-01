@@ -50,7 +50,8 @@ def check_credentials(user):
     on in Settings, Google is the calendar chosen, and a Google account is
     connected."""
     return bool(
-        user.calendar_sync
+        settings.CALENDAR_SYNC
+        and user.calendar_sync
         and user.calendar_sync_with == "google"
         and user.google_credentials
     )

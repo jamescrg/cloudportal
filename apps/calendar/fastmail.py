@@ -92,7 +92,8 @@ def check_credentials(user):
     """Whether the user's events sync with Fastmail: sync is turned on in
     Settings, Fastmail is the calendar chosen, and an account is connected."""
     return bool(
-        user.calendar_sync
+        settings.CALENDAR_SYNC
+        and user.calendar_sync
         and user.calendar_sync_with == FASTMAIL
         and is_connected(user)
     )
