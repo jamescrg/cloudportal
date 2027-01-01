@@ -11,6 +11,7 @@ urlpatterns = [
     path("menu/", views.events_menu, name="menu"),
     path("api/", views.events_api, name="api"),
     path("add", views.events_add, name="add"),
+    path("<int:id>/view", views.events_detail, name="detail"),
     path("<int:id>/edit", views.events_edit, name="edit"),
     path("<int:id>/delete", views.events_delete, name="delete"),
     path("<int:id>/quick-update", views.events_quick_update, name="quick-update"),

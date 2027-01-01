@@ -9,9 +9,20 @@
                     Add Event
                 {% endif %}
             </h5>
-            <a href="#" @click.prevent="$dispatch('close-modal')">
-                <i class="icon-x"></i>
-            </a>
+            <div class="modal-header-actions">
+                {% if edit %}
+                    <button type="button"
+                            hx-get="{% url 'calendar:detail' event.id %}"
+                            hx-target="#htmx-modal-container"
+                            title="Back to the event"
+                            aria-label="Back to the event">
+                        <i class="icon-arrow-left"></i>
+                    </button>
+                {% endif %}
+                <button type="button" @click="$dispatch('close-modal')" aria-label="Close">
+                    <i class="icon-x"></i>
+                </button>
+            </div>
         </div>
         <div class="modal-body">
             {% if sync_on and not sync_connected %}

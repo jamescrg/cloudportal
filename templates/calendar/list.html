@@ -31,7 +31,7 @@
                 </td>
                 <td class="description">
                     <a href="#"
-                       hx-get="{% url 'calendar:edit' event.id %}"
+                       hx-get="{% url 'calendar:detail' event.id %}"
                        hx-target="#htmx-modal-container">{{ event.description }}</a>
                     {% if event.series_id %}<i class="icon-repeat event-repeat" title="{{ event.series.summary }}"></i>{% endif %}
                     {% if event.detached_from_google %}<span class="event-detached">Not on {{ sync_name }}</span>{% endif %}

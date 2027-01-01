@@ -1003,7 +1003,7 @@ document.addEventListener("alpine:init", () => {
       const url =
         props.kind === "task"
           ? `/tasks/${props.task_id}/form`
-          : `/calendar/${event.id}/edit`;
+          : `/calendar/${event.id}/view`;
       htmx.ajax("GET", url, {
         target: "#htmx-modal-container",
         swap: "innerHTML",

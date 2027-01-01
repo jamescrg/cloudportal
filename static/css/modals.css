@@ -216,3 +216,9 @@ body.modal-open .confirm-modal-overlay {
   justify-content: space-between;
   padding: 1rem 1.5rem;
 }
+
+/* The buttons at a dialog's head, when there is more than the close */
+.modal-header-actions {
+  display: flex;
+  gap: 0.25rem;
+}

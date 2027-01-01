@@ -1,0 +1,132 @@
+{% comment %}
+An event to read, as a calendar opens one: when, where, the meeting link
+to join, and the details with their links live. Edit switches to the form
+(calendar/form.html), whose back arrow returns here. Context from
+apps.calendar.views.events_detail.
+{% endcomment %}
+<div class="modal-dialog modal-md event-detail-dialog">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">{{ event.description|default:"Untitled" }}</h5>
+            <div class="modal-header-actions">
+                <button type="button" @click="$dispatch('close-modal')" aria-label="Close">
+                    <i class="icon-x"></i>
+                </button>
+            </div>
+        </div>
+        <div class="modal-body event-detail">
+            <div class="event-detail-row">
+                <i class="icon-clock" aria-hidden="true"></i>
+                <div>
+                    {{ shown.date|date:"l, F j, Y" }}
+                    {% if shown.end_date %}– {{ shown.end_date|date:"l, F j, Y" }}{% endif %}
+                    <div class="event-detail-muted">
+                        {% if shown.start_time %}
+                            {{ shown.start_time|time:"g:i A" }}
+                            {% if shown.end_time %}– {{ shown.end_time|time:"g:i A" }}{% endif %}
+                        {% else %}
+                            All day
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% if event.series %}
+                <div class="event-detail-row">
+                    <i class="icon-repeat" aria-hidden="true"></i>
+                    <div>{{ event.series.summary }}</div>
+                </div>
+            {% endif %}
+            {% if event.meeting_url %}
+                <div class="event-detail-row">
+                    <i class="icon-video" aria-hidden="true"></i>
+                    <div class="event-detail-meeting">
+                        <a href="{{ event.meeting_url }}"
+                           class="btn btn-primary"
+                           target="_blank"
+                           rel="noopener noreferrer">Join Meeting</a>
+                        <a href="{{ event.meeting_url }}"
+                           class="event-detail-link"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           title="{{ event.meeting_url }}">{{ meeting_host|default:event.meeting_url }}</a>
+                    </div>
+                </div>
+            {% endif %}
+            {% if event.location %}
+                <div class="event-detail-row">
+                    <i class="icon-map-pin" aria-hidden="true"></i>
+                    <div>
+                        <a href="{{ map_url }}" target="_blank" rel="noopener noreferrer">{{ event.location }}</a>
+                    </div>
+                </div>
+            {% endif %}
+            {% if event.details %}
+                <div class="event-detail-row">
+                    <i class="icon-text" aria-hidden="true"></i>
+                    <div class="event-detail-text">{{ details_html }}</div>
+                </div>
+            {% endif %}
+            {% if event.organizer_email %}
+                <div class="event-detail-row">
+                    <i class="icon-user" aria-hidden="true"></i>
+                    <div>
+                        {% if event.organizer_name %}
+                            {{ event.organizer_name }}
+                            <div class="event-detail-muted">Organizer · {{ event.organizer_email }}</div>
+                        {% else %}
+                            {{ event.organizer_email }}
+                            <div class="event-detail-muted">Organizer</div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+            {% if guests %}
+                <div class="event-detail-row">
+                    <i class="icon-mail" aria-hidden="true"></i>
+                    <ul class="event-detail-list">
+                        {% for guest in guests %}
+                            <li>
+                                {{ guest.name|default:guest.email }}
+                                <span class="guest-status guest-{{ guest.status }}">{{ guest.get_status_display }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+            {% if reminders %}
+                <div class="event-detail-row">
+                    <i class="icon-bell" aria-hidden="true"></i>
+                    <ul class="event-detail-list">
+                        {% for reminder in reminders %}
+                            <li>
+                                {{ reminder.describe }}
+                                <span class="event-detail-muted">by {{ reminder.get_channel_display }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+            {% if event.detached_from_google %}
+                <p class="event-note">
+                    Not on {{ sync_name }}. This event was deleted there and kept here, so it will not be posted there again.
+                </p>
+            {% endif %}
+        </div>
+        <div class="modal-footer">
+            {# One of a series is deleted from the form, which asks how far the delete reaches #}
+            {% if not event.series %}
+                <a href="#"
+                   class="btn btn-danger"
+                   hx-delete="{% url 'calendar:delete' event.id %}"
+                   hx-target="#htmx-modal-container"
+                   hx-confirm="Are you sure you want to delete this event?">Delete</a>
+            {% endif %}
+            <button type="button"
+                    class="btn btn-secondary event-detail-edit"
+                    hx-get="{% url 'calendar:edit' event.id %}"
+                    hx-target="#htmx-modal-container">
+                <i class="icon-pencil"></i>Edit
+            </button>
+        </div>
+    </div>
+</div>

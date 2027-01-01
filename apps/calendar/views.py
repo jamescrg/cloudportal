@@ -15,7 +15,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 import apps.calendar.invitations as invitations
 import apps.calendar.recurrence as recurrence
 import apps.calendar.sync as sync
-from apps.calendar import holidays, kosmos
+from apps.calendar import holidays, kosmos, meetings
 from apps.calendar.feed import event_entry, feed_date, task_entry
 from apps.calendar.forms import EventForm, GuestForm, ReminderForm
 from apps.calendar.models import Event, EventReminder, is_zone
@@ -315,6 +315,26 @@ def save_event_edit(form, event, series, user, before, push=sync.push_event):
         result = _save_occurrence(form, event, series, user, push)
     invitations.after_change(event, before)
     return result
+
+
+@login_required
+def events_detail(request, id):
+    """The event to read, as a calendar opens one: when and where it is,
+    the meeting link to join, its details with their links live, who is
+    invited and what will notify. Edit changes it (events_edit)."""
+    event = _event_for_user(id, request.user)
+    context = {
+        "page": "calendar",
+        "event": event,
+        "shown": event.in_zone(request.user.time_zone),
+        "details_html": meetings.details_html(event.details),
+        "map_url": meetings.map_url(event.location) if event.location else "",
+        "meeting_host": meetings.meeting_host(event.meeting_url or ""),
+        "guests": list(event.guests.all()),
+        "reminders": list(event.reminders.all()),
+        "sync_name": sync.remote_name(request.user),
+    }
+    return render(request, "calendar/detail.html", context)
 
 
 @login_required

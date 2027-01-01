@@ -4,7 +4,10 @@ event that has one."""
 
 import html
 import re
-from urllib.parse import urlsplit
+from urllib.parse import quote_plus, urlsplit
+
+from django.utils.html import linebreaks, urlize
+from django.utils.safestring import mark_safe
 
 URL = re.compile(r"https?://[^\s<>\"'\[\]()]+", re.IGNORECASE)
 
@@ -106,6 +109,33 @@ def meeting_text(event):
     if event.details:
         lines.append(event.details)
     return "\n\n".join(lines)
+
+
+def details_html(text):
+    """An event's details as the dialog that shows it sets them out:
+    escaped, the line breaks kept, and each link made one that opens in a
+    new tab, so a dial-in or a second meeting link can be followed. The
+    dialog cuts a long link to one line; its tooltip has the whole of it."""
+    marked = urlize(text or "", autoescape=True)
+    # (the href is escaped already)
+    marked = re.sub(
+        r'<a href="([^"]*)"',
+        r'<a target="_blank" rel="noopener noreferrer" title="\1" href="\1"',
+        marked,
+    )
+    return mark_safe(linebreaks(marked, autoescape=False))
+
+
+def map_url(location):
+    """A map's search for the location."""
+    return "https://www.google.com/maps/search/?api=1&query=" + quote_plus(location)
+
+
+def meeting_host(url):
+    """The host a meeting link names, shorn of "www.", to show beside the
+    Join button: "zoom.us", "teams.microsoft.com"."""
+    host = _host(url)
+    return host[4:] if host.startswith("www.") else host
 
 
 def split_join_line(text):
